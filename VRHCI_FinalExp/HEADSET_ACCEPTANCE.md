@@ -10,6 +10,9 @@
 - [x] 头显 VR 覆盖层已接入（`VrOverlayHud`）：黑场转场、Toast 提示、状态栏在头显内可见
 - [x] 所有交互支持"凝视停留自动触发"兜底，不依赖手柄按键
 - [x] 构建入口就绪：Unity 菜单 `VRHCI > Build PICO Android APK`，包名 `com.bnu.vrhci.nightvoyage`
+- [x] macOS 打包工具链已备好：Unity 2019.4.40f1 + Android Build Support + 配套 SDK/NDK/JDK 组件（安装在 `/Applications/Unity/Hub/Editor/2019.4.40f1`）
+
+> 注：Unity 2019.4 为 Intel 版本，在 Apple Silicon Mac 上经 Rosetta 2 运行；首次启动如提示安装 Rosetta 请同意。打包前需先在 Unity Hub 登录账号激活免费 Personal 许可证（编辑器无许可证无法启动）。
 
 ## 二、头显到位后的操作步骤（约 15 分钟）
 
