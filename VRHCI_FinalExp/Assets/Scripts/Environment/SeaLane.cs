@@ -9,6 +9,12 @@ namespace NightVoyage
         private readonly List<float> driftSpeeds = new List<float>();
         private Transform laneRoot;
         private Transform port;
+        private float[] routeProfile;
+
+        public void SetRouteProfile(float[] profile)
+        {
+            routeProfile = profile;
+        }
 
         public void Initialize(Transform movingObjects, Transform portRoot, Transform[] objects)
         {
@@ -28,6 +34,11 @@ namespace NightVoyage
             if (laneRoot != null)
             {
                 float targetLateral = -heading * 0.075f;
+                if (routeProfile != null && routeProfile.Length > 0)
+                {
+                    int index = Mathf.Clamp(Mathf.RoundToInt(milestone * (routeProfile.Length - 1)), 0, routeProfile.Length - 1);
+                    targetLateral += routeProfile[index];
+                }
                 Vector3 local = laneRoot.localPosition;
                 local.x = Mathf.Lerp(local.x, targetLateral, Time.deltaTime * 1.7f);
                 laneRoot.localPosition = local;

@@ -47,6 +47,24 @@ Android 头显模式下的输入映射：
 - 船舶航向控制、近景与船首视角切换。
 - 风暴状态机、雾效、光照变化、降雨、闪电、警报与失败保护。
 - 航海日志逐字动画、任务状态、罗盘和操作提示。
+
+## 扩展体验（ExperienceDirector 编排，启动后自动播放）
+
+在原有「启航 → 风暴 → 收帆 → 入港 → 日志」流程之上，新增完整的前置体验链与高光亮点，全部沿用运行时自举、无需手工摆场景：
+
+- 序章「万帆齐发」：约 30 艘程序化宝船船阵从海面驶过，鼓点渐强，标题逐字浮现；可点击跳过（`Assets/Scripts/Expansion/FleetIntroCinematic.cs`）。
+- 第一幕「港口展览馆」：宝船 / 郑和 / 龙骨三个悬浮展项，射线停留选择 + 逐字讲解（文案来自课程资料）；「龙骨」隐藏船身露出发光龙骨梁；「郑和」带视角转场到郑和雕像前并返回（`ExhibitionHall.cs`）。
+- 第二幕「宝船结构工坊」：展示船爆炸视图拆解为船体、甲板、龙骨、前后桅帆、船舵六部件，各带信息牌；停留或点击部件即吸附归位，全部复原后触发闪光收束（`WorkshopExplodedView.cs`）。
+- 「海图台手绘航线」：按住扳机 / 鼠标左键在倾斜海图上亲手绘制泉州到古里的航线，触碰红色礁区会判定重画；被采纳的航线转为横向偏移剖面写入 `SeaLane`，夜航时船按你画的路线走（`RouteChart.cs`）。
+- 「挥手升帆」启航仪式：桌面端按住空格或按住左键向上拖动升帆，头显端按住扳机配合触摸板上滑升帆；主帆随进度实时升起，完成播放号子与人群声（`SailHoistCeremony.cs`）。
+- 「过洋牵星」：夜航中段出现脉冲北辰星，凝视约 3 秒完成纬度测量，牵星板读数实时收敛并触发航向校准奖励（`StarNavigationEvent.cs`）。
+- 「入港烟花」：抵达古里港时触发 9 发彩色烟花粒子爆发与光晕（`HarborFireworks.cs`）。
+- 「航海日志盖章」：结算时「重新启航」先锁定，需停留选中印章盖下「大明宝船·印」后才解锁，带震动反馈（`VoyageLogStamp.cs`）。
+
+辅助代码：`ExpansionFactory.cs`（UI / 材质 / 按钮工厂）、`ExpansionAudio.cs`（程序化鼓点、盖印、人群、烟花、升帆音效）。
+对原有代码仅有 4 处小补丁：`VoyageManager`（新增 OnStormBegin / OnArrival / OnComplete 事件与 RestartButton 属性）、`SeaLane`（新增 SetRouteProfile 航线剖面）、`VoyageAudio`（新增 PlayCustom）、`NightVoyageBootstrap`（启动末尾创建 ExperienceDirector）。
+
+桌面调试快捷键补充：F3 跳过序章；其余沿用下表。
 - 程序化海浪、风声、雷声、钟声、UI 音效和教程背景音乐。
 - Windows 一键构建菜单：`VRHCI > Build Windows Demo`。
 

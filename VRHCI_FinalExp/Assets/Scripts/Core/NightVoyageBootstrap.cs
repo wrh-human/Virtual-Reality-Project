@@ -98,6 +98,20 @@ namespace NightVoyage
                 menu.DemoButton,
                 result.RestartButton);
 
+            ExperienceDirector director = new GameObject("Experience Director").AddComponent<ExperienceDirector>();
+            director.transform.SetParent(transform, false);
+            director.Configure(
+                manager,
+                cameraResult.PlayerView,
+                hud,
+                voyageAudio,
+                weather,
+                seaLane,
+                cameraResult.Camera,
+                chineseFont,
+                ship.Root,
+                menu.Root);
+
             if (HasCommandLineArgument("-smoke-test"))
             {
                 StartCoroutine(SmokeTestRoutine(manager));

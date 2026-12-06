@@ -74,6 +74,11 @@ namespace NightVoyage
             }
         }
 
+        public void PlayCustom(AudioClip clip, float volume)
+        {
+            Play(clip, volume);
+        }
+
         private void Play(AudioClip clip, float volume)
         {
             if (clip != null && effectsSource != null)

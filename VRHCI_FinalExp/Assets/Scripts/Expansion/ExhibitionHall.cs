@@ -1,0 +1,326 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace NightVoyage
+{
+    public sealed class ExhibitionHall : MonoBehaviour
+    {
+        private const string TextBaochuan =
+            "据《明史·郑和传》记载，郑和船队中最大的宝船长44丈4尺、宽18丈，折合现今151.18米、宽61.6米。"
+            + "全船队约240艘，其中宝船63艘。船有4层，9桅可挂12张帆，锚重数千斤，需200人方能启航，"
+            + "一艘可容纳1000余人，载重量800吨，体式巍然，巨无匹敌。";
+
+        private const string TextZhenghe =
+            "郑和（1371年—1433年），云南昆阳人，中国明朝航海家、外交家。早年从侍燕王朱棣，有智略、知兵习战，"
+            + "是“靖难之役”的有功之臣。先后七下西洋，跨越半个地球，完成了人类历史上伟大的壮举，"
+            + "对中外经济、文化交往起到了积极作用。";
+
+        private const string TextLonggu =
+            "中国古代船舶的龙骨结构是造船业中的一项重大发明。宋代尖底海船甲板平整，船舷下削如刃，横断面为V形，"
+            + "尖底船下设置贯通首尾的龙骨，用以支撑船身，使船只更坚固，同时吃水深、抗御风浪能力十分强。"
+            + "欧洲船只于十九世纪初才开始采用这种结构，比中国晚了数百年。";
+
+        private Font font;
+        private Camera viewCamera;
+        private HudController hud;
+        private VoyageAudio audioDirector;
+        private PlayerView playerView;
+        private Transform root;
+        private Renderer shipHull;
+        private GameObject keelObject;
+        private Transform statueRoot;
+        private Vector3 cameraHomePosition;
+        private Quaternion cameraHomeRotation;
+
+        private readonly Dictionary<string, bool> visited = new Dictionary<string, bool>();
+        private readonly List<GameObject> exhibitPanels = new List<GameObject>();
+        private GameObject departureRoot;
+        private bool completed;
+        private bool touring;
+
+        public bool Completed { get { return completed; } }
+        public event Action OnCompleted;
+
+        public void Configure(
+            Transform parent,
+            Camera cameraForUi,
+            Font chineseFont,
+            HudController hudController,
+            VoyageAudio audioSource,
+            PlayerView view,
+            Transform shipRoot)
+        {
+            font = chineseFont;
+            viewCamera = cameraForUi;
+            hud = hudController;
+            audioDirector = audioSource;
+            playerView = view;
+
+            root = new GameObject("Exhibition Root").transform;
+            root.SetParent(parent, false);
+
+            cameraHomePosition = new Vector3(0f, 3.05f, -8.5f);
+            cameraHomeRotation = Quaternion.Euler(5f, 0f, 0f);
+
+            if (shipRoot != null)
+            {
+                Transform hullTransform = shipRoot.Find("Hull Mesh");
+                if (hullTransform != null)
+                {
+                    shipHull = hullTransform.GetComponent<Renderer>();
+                }
+                BuildKeel(shipRoot);
+            }
+
+            BuildStatue();
+            BuildExhibitPanels();
+            if (hud != null)
+            {
+                hud.SetStatus("第一幕 · 港口展览馆");
+                hud.ShowToast("射线停留选择展项，集齐三枚观览印记", 3.2f);
+            }
+        }
+
+        public void Destroy()
+        {
+            if (root != null)
+            {
+                Destroy(root.gameObject);
+            }
+        }
+
+        private void BuildKeel(Transform shipRoot)
+        {
+            Material keelMaterial = ExpansionFactory.MakeStandard("Keel Glow Wood", new Color(0.5f, 0.2f, 0.08f), 0.1f, 0.4f, new Color(0.9f, 0.28f, 0.05f), 1.6f);
+            keelObject = ExpansionFactory.CreateCube("Keel Beam", new Vector3(0f, -0.72f, 1.05f), new Vector3(0.22f, 0.5f, 13.2f), keelMaterial, shipRoot, false);
+            keelObject.SetActive(false);
+        }
+
+        private void BuildStatue()
+        {
+            statueRoot = new GameObject("Zheng He Statue").transform;
+            statueRoot.SetParent(root, false);
+            statueRoot.position = new Vector3(4.6f, 0f, -4.2f);
+            statueRoot.rotation = Quaternion.Euler(0f, -32f, 0f);
+
+            Material robeMaterial = ExpansionFactory.MakeStandard("Statue Robe", new Color(0.42f, 0.05f, 0.05f), 0.05f, 0.42f, new Color(0.18f, 0.01f, 0.01f), 0.5f);
+            Material skinMaterial = ExpansionFactory.MakeStandard("Statue Skin", new Color(0.72f, 0.55f, 0.42f), 0f, 0.35f, Color.black, 0f);
+            Material goldMaterial = ExpansionFactory.MakeStandard("Statue Gold", new Color(0.64f, 0.42f, 0.13f), 0.7f, 0.7f, new Color(0.3f, 0.14f, 0.02f), 0.4f);
+            Material stoneMaterial = ExpansionFactory.MakeStandard("Statue Base", new Color(0.1f, 0.13f, 0.15f), 0.05f, 0.25f, Color.black, 0f);
+
+            ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Pedestal", new Vector3(0f, 0.25f, 0f), new Vector3(1.1f, 0.25f, 1.1f), stoneMaterial, statueRoot, false);
+            ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Robe", new Vector3(0f, 1.15f, 0f), new Vector3(0.52f, 0.7f, 0.52f), robeMaterial, statueRoot, false);
+            ExpansionFactory.CreatePrimitive(PrimitiveType.Sphere, "Statue Shoulders", new Vector3(0f, 1.85f, 0f), new Vector3(0.72f, 0.4f, 0.5f), robeMaterial, statueRoot, false);
+            ExpansionFactory.CreatePrimitive(PrimitiveType.Sphere, "Statue Head", new Vector3(0f, 2.25f, 0f), new Vector3(0.3f, 0.34f, 0.3f), skinMaterial, statueRoot, false);
+            ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Hat", new Vector3(0f, 2.48f, 0f), new Vector3(0.24f, 0.09f, 0.24f), goldMaterial, statueRoot, false);
+            ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Arm Left", new Vector3(-0.34f, 1.7f, 0.12f), new Vector3(0.12f, 0.34f, 0.12f), robeMaterial, statueRoot, false).transform.localRotation = Quaternion.Euler(38f, 0f, 12f);
+            GameObject scroll = ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Scroll", new Vector3(-0.3f, 1.62f, 0.4f), new Vector3(0.07f, 0.28f, 0.07f), goldMaterial, statueRoot, false);
+            scroll.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+
+            ExpansionFactory.AddPointLight("Statue Spot", new Vector3(0f, 3.4f, 1.6f), new Color(1f, 0.5f, 0.2f), 1.6f, 6f, statueRoot);
+            ExpansionFactory.AddSign(statueRoot, new Vector3(0f, 0.62f, 0.9f), "航海家 · 郑和", 0.24f, new Color(0.96f, 0.79f, 0.45f), font);
+        }
+
+        private void BuildExhibitPanels()
+        {
+            CreateExhibitPanel("宝船", "宝船 · 巨舰之躯", TextBaochuan, new Vector3(-3.4f, 2.5f, -3.4f), 16f);
+            CreateExhibitPanel("郑和", "郑和 · 七下西洋", TextZhenghe, new Vector3(0f, 2.7f, -3.0f), 0f);
+            CreateExhibitPanel("龙骨", "龙骨 · 匠心之脊", TextLonggu, new Vector3(3.4f, 2.5f, -3.4f), -16f);
+        }
+
+        private void CreateExhibitPanel(string id, string title, string content, Vector3 position, float yaw)
+        {
+            GameObject panel = ExpansionFactory.CreateWorldCanvas(root, viewCamera, "Exhibit " + id, position, new Vector2(520f, 620f), 0.0021f);
+            panel.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            Image backing = ExpansionFactory.CreateUiImage(panel.transform, "Backing", new Color(0.02f, 0.05f, 0.07f, 0.92f));
+            ExpansionFactory.Stretch(backing.rectTransform, 0f);
+            ExpansionFactory.AddBorder(panel.transform, new Color(0.58f, 0.43f, 0.18f, 0.9f), 4f);
+
+            Text heading = ExpansionFactory.CreateUiText(panel.transform, "Heading", title, font, 30, TextAnchor.MiddleCenter, new Color(0.97f, 0.79f, 0.43f));
+            ExpansionFactory.SetUiRect(heading.rectTransform, new Vector2(0.06f, 0.86f), new Vector2(0.94f, 0.97f));
+
+            Text body = ExpansionFactory.CreateUiText(panel.transform, "Body", string.Empty, font, 19, TextAnchor.UpperLeft, new Color(0.88f, 0.9f, 0.85f));
+            ExpansionFactory.SetUiRect(body.rectTransform, new Vector2(0.08f, 0.28f), new Vector2(0.92f, 0.82f));
+            body.lineSpacing = 1.2f;
+
+            TypewriterText typewriter = panel.AddComponent<TypewriterText>();
+            typewriter.Initialize(body);
+
+            Text stamp = ExpansionFactory.CreateUiText(panel.transform, "Visited Stamp", "✔ 已观览", font, 22, TextAnchor.MiddleCenter, new Color(0.4f, 0.9f, 0.5f));
+            ExpansionFactory.SetUiRect(stamp.rectTransform, new Vector2(0.62f, 0.04f), new Vector2(0.96f, 0.14f));
+            stamp.gameObject.SetActive(false);
+
+            string exhibitId = id;
+            ExpansionFactory.CreateWorldButton(
+                panel.transform,
+                font,
+                "Open " + id,
+                "观 览 · " + id,
+                new Vector2(0.18f, 0.05f),
+                new Vector2(0.58f, 0.16f),
+                new Color(0.09f, 0.31f, 0.34f, 0.98f),
+                new Color(0.13f, 0.55f, 0.58f, 1f),
+                delegate { OpenExhibit(exhibitId, content, typewriter, stamp); });
+
+            exhibitPanels.Add(panel);
+        }
+
+        private void OpenExhibit(string id, string content, TypewriterText typewriter, Text stamp)
+        {
+            if (touring)
+            {
+                return;
+            }
+            if (audioDirector != null)
+            {
+                audioDirector.PlayClick();
+            }
+            typewriter.Play(content, 34f);
+            visited[id] = true;
+            if (stamp != null)
+            {
+                stamp.gameObject.SetActive(true);
+            }
+            PicoInputBridge.HapticPulse(0.3f, 60);
+
+            if (id == "龙骨")
+            {
+                ShowKeel(true);
+            }
+            else if (id == "郑和")
+            {
+                StartCoroutine(StatueTourRoutine(content));
+            }
+
+            if (visited.Count >= 3 && departureRoot == null)
+            {
+                BuildDepartureButton();
+            }
+        }
+
+        private void ShowKeel(bool visible)
+        {
+            if (shipHull != null)
+            {
+                shipHull.enabled = !visible;
+            }
+            if (keelObject != null)
+            {
+                keelObject.SetActive(visible);
+            }
+            if (hud != null)
+            {
+                hud.ShowToast(visible ? "船身暂时隐藏，露出贯通首尾的龙骨。" : "船身已复原。", 2.6f);
+            }
+            if (!visible)
+            {
+                return;
+            }
+            StartCoroutine(RestoreHullRoutine());
+        }
+
+        private IEnumerator RestoreHullRoutine()
+        {
+            yield return new WaitForSeconds(9f);
+            ShowKeel(false);
+        }
+
+        private IEnumerator StatueTourRoutine(string content)
+        {
+            touring = true;
+            SetPanelsVisible(false);
+            if (hud != null)
+            {
+                yield return StartCoroutine(hud.FadeTo(1f, 0.4f));
+            }
+            yield return StartCoroutine(playerView.TransitionTo(
+                new Vector3(4.6f, 2.1f, -6.4f),
+                Quaternion.Euler(2f, 0f, 0f),
+                0.9f));
+            if (hud != null)
+            {
+                yield return StartCoroutine(hud.FadeTo(0f, 0.6f));
+            }
+            yield return new WaitForSeconds(6.5f);
+            if (hud != null)
+            {
+                yield return StartCoroutine(hud.FadeTo(1f, 0.4f));
+            }
+            yield return StartCoroutine(playerView.TransitionTo(cameraHomePosition, cameraHomeRotation, 0.9f));
+            if (hud != null)
+            {
+                yield return StartCoroutine(hud.FadeTo(0f, 0.6f));
+            }
+            SetPanelsVisible(true);
+            touring = false;
+        }
+
+        private void SetPanelsVisible(bool visible)
+        {
+            for (int i = 0; i < exhibitPanels.Count; i++)
+            {
+                if (exhibitPanels[i] != null)
+                {
+                    exhibitPanels[i].SetActive(visible);
+                }
+            }
+            if (departureRoot != null)
+            {
+                departureRoot.SetActive(visible);
+            }
+        }
+
+        private void BuildDepartureButton()
+        {
+            departureRoot = ExpansionFactory.CreateWorldCanvas(root, viewCamera, "Departure Panel", new Vector3(0f, 1.15f, -3.6f), new Vector2(760f, 200f), 0.0021f);
+            Image backing = ExpansionFactory.CreateUiImage(departureRoot.transform, "Backing", new Color(0.04f, 0.09f, 0.08f, 0.94f));
+            ExpansionFactory.Stretch(backing.rectTransform, 0f);
+            ExpansionFactory.AddBorder(departureRoot.transform, new Color(0.72f, 0.52f, 0.2f, 0.95f), 4f);
+
+            ExpansionFactory.CreateWorldButton(
+                departureRoot.transform,
+                font,
+                "To Workshop",
+                "登船出海 · 进入结构工坊",
+                new Vector2(0.14f, 0.22f),
+                new Vector2(0.86f, 0.78f),
+                new Color(0.15f, 0.3f, 0.24f, 0.98f),
+                new Color(0.25f, 0.55f, 0.4f, 1f),
+                delegate { Complete(); });
+
+            if (touring)
+            {
+                departureRoot.SetActive(false);
+            }
+
+            if (audioDirector != null)
+            {
+                audioDirector.PlaySuccess();
+            }
+            if (hud != null)
+            {
+                hud.ShowToast("三枚观览印记集齐，可以登船了！", 3f);
+            }
+        }
+
+        private void Complete()
+        {
+            if (completed)
+            {
+                return;
+            }
+            completed = true;
+            if (audioDirector != null)
+            {
+                audioDirector.PlayClick();
+            }
+            if (OnCompleted != null)
+            {
+                OnCompleted();
+            }
+        }
+    }
+}

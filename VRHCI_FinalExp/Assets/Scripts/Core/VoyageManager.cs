@@ -19,6 +19,10 @@ namespace NightVoyage
     {
         public VoyageState State { get; private set; }
         public float Progress { get; private set; }
+        public WorldButton RestartButton { get { return restartButton; } }
+        public System.Action OnStormBegin;
+        public System.Action OnArrival;
+        public System.Action OnComplete;
 
         private HelmWheel wheel;
         private SailLever sailLever;
@@ -215,6 +219,10 @@ namespace NightVoyage
             stormTriggered = true;
             State = VoyageState.Storm;
             stormTimer = 0f;
+            if (OnStormBegin != null)
+            {
+                OnStormBegin();
+            }
             weather.SetStorm(true, false);
             voyageAudio.SetStorm(true);
             voyageAudio.PlayThunder();
@@ -260,6 +268,10 @@ namespace NightVoyage
             }
             finalRoutineStarted = true;
             State = VoyageState.Arrival;
+            if (OnArrival != null)
+            {
+                OnArrival();
+            }
             wheel.ControlsEnabled = false;
             sailLever.SetAvailable(false);
             weather.SetStorm(false, false);
@@ -281,6 +293,10 @@ namespace NightVoyage
         private void ShowCompletion()
         {
             State = VoyageState.Complete;
+            if (OnComplete != null)
+            {
+                OnComplete();
+            }
             titlePanel.SetActive(false);
             resultPanel.SetActive(true);
             resultText.Play(
