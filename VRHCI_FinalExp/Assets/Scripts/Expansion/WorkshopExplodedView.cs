@@ -55,11 +55,15 @@ namespace NightVoyage
             root = new GameObject("Workshop Root").transform;
             root.SetParent(parent, false);
 
-            woodMaterial = ExpansionFactory.MakeStandard("Workshop Wood", new Color(0.26f, 0.11f, 0.05f), 0.14f, 0.4f, Color.black, 0f);
-            darkWoodMaterial = ExpansionFactory.MakeStandard("Workshop Dark Wood", new Color(0.08f, 0.04f, 0.026f), 0.06f, 0.3f, Color.black, 0f);
-            sailMaterial = ExpansionFactory.MakeStandard("Workshop Sail", new Color(0.68f, 0.56f, 0.36f), 0f, 0.25f, new Color(0.12f, 0.07f, 0.02f), 0.5f);
+            woodMaterial = ExpansionFactory.MakeStandard("Workshop Wood", new Color(0.62f, 0.45f, 0.32f), 0.14f, 0.4f, Color.black, 0f);
+            darkWoodMaterial = ExpansionFactory.MakeStandard("Workshop Dark Wood", new Color(0.38f, 0.28f, 0.2f), 0.06f, 0.3f, Color.black, 0f);
+            sailMaterial = ExpansionFactory.MakeStandard("Workshop Sail", new Color(0.85f, 0.76f, 0.6f), 0f, 0.25f, new Color(0.12f, 0.07f, 0.02f), 0.5f);
             keelMaterial = ExpansionFactory.MakeStandard("Workshop Keel", new Color(0.5f, 0.2f, 0.08f), 0.1f, 0.4f, new Color(0.9f, 0.28f, 0.05f), 1.4f);
             hoverMaterial = ExpansionFactory.MakeStandard("Workshop Hover", new Color(0.35f, 0.6f, 0.62f), 0.2f, 0.6f, new Color(0.1f, 0.4f, 0.42f), 1.8f);
+
+            CourseAssetLoader.ApplyTexture(woodMaterial, CourseAssetLoader.HullWoodTex, CourseAssetLoader.HullWoodNormalTex, new Vector2(2f, 2f));
+            CourseAssetLoader.ApplyTexture(darkWoodMaterial, CourseAssetLoader.DeckWoodTex, CourseAssetLoader.DeckWoodNormalTex, new Vector2(2f, 4f));
+            CourseAssetLoader.ApplyTexture(sailMaterial, CourseAssetLoader.SailFabricTex, null, Vector2.one);
 
             BuildDisplayShip();
             BuildControlPanel();
@@ -97,8 +101,28 @@ namespace NightVoyage
             Register(deck, darkWoodMaterial);
 
             Part keel = CreatePart("龙骨", "贯通首尾的中脊，支撑船身、加深吃水、抗御风浪。", null, new Vector3(0f, -0.75f, 0.6f), new Vector3(0f, -3.2f, 0f));
-            keel.Body = ExpansionFactory.CreatePrimitive(PrimitiveType.Cube, "Part Keel", new Vector3(0f, -0.75f, 0.6f), new Vector3(0.32f, 0.6f, 12.6f), keelMaterial, shipRoot, true).transform;
-            Register(keel, keelMaterial);
+            GameObject keelModel = CourseAssetLoader.InstantiateFittedByLength(
+                CourseAssetLoader.KeelPath,
+                "Part Keel",
+                shipRoot,
+                new Vector3(0f, -0.75f, 0.6f),
+                Quaternion.identity,
+                12.6f,
+                false,
+                true);
+            if (keelModel != null)
+            {
+                BoxCollider keelCollider = keelModel.AddComponent<BoxCollider>();
+                keelCollider.size = new Vector3(2.8f, 2.2f, 12.6f);
+                CourseAssetLoader.ApplyEmissiveHighlight(keelModel, new Color(0.85f, 0.34f, 0.06f), 0.25f);
+                keel.Body = keelModel.transform;
+                Register(keel, null);
+            }
+            else
+            {
+                keel.Body = ExpansionFactory.CreatePrimitive(PrimitiveType.Cube, "Part Keel", new Vector3(0f, -0.75f, 0.6f), new Vector3(0.32f, 0.6f, 12.6f), keelMaterial, shipRoot, true).transform;
+                Register(keel, keelMaterial);
+            }
 
             Part foreMast = CreatePart("前桅与帆", "九桅十二帆之一，硬帆可转，借八面来风。", null, new Vector3(0f, 3.3f, 4.4f), new Vector3(4.6f, 1.6f, 1.4f));
             foreMast.Body = BuildMastPart("Part Fore Mast", new Vector3(0f, 3.3f, 4.4f), 5.6f, 3.4f, 2.2f);
@@ -159,7 +183,8 @@ namespace NightVoyage
                 renderer = part.Body.GetComponent<Renderer>();
             }
             part.BodyRenderer = renderer;
-            behaviour.Configure(part.Name, idleMaterial, hoverMaterial, renderer, delegate { SnapBack(part); });
+            Material resolvedIdle = idleMaterial != null ? idleMaterial : (renderer != null ? renderer.sharedMaterial : null);
+            behaviour.Configure(part.Name, resolvedIdle, hoverMaterial, renderer, delegate { SnapBack(part); });
 
             GameObject plaque = new GameObject("Plaque " + part.Name);
             plaque.transform.SetParent(part.Body, false);

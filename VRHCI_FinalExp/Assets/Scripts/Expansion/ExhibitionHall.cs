@@ -105,8 +105,24 @@ namespace NightVoyage
 
         private void BuildKeel(Transform shipRoot)
         {
-            Material keelMaterial = ExpansionFactory.MakeStandard("Keel Glow Wood", new Color(0.5f, 0.2f, 0.08f), 0.1f, 0.4f, new Color(0.9f, 0.28f, 0.05f), 1.6f);
-            keelObject = ExpansionFactory.CreateCube("Keel Beam", new Vector3(0f, -0.72f, 1.05f), new Vector3(0.22f, 0.5f, 13.2f), keelMaterial, shipRoot, false);
+            keelObject = CourseAssetLoader.InstantiateFittedByLength(
+                CourseAssetLoader.KeelPath,
+                "Course Keel Structure",
+                shipRoot,
+                new Vector3(0f, -0.35f, 1.0f),
+                Quaternion.identity,
+                14.2f,
+                false,
+                true);
+            if (keelObject != null)
+            {
+                CourseAssetLoader.ApplyEmissiveHighlight(keelObject, new Color(0.85f, 0.36f, 0.08f), 0.32f);
+            }
+            else
+            {
+                Material keelMaterial = ExpansionFactory.MakeStandard("Keel Glow Wood", new Color(0.5f, 0.2f, 0.08f), 0.1f, 0.4f, new Color(0.9f, 0.28f, 0.05f), 1.6f);
+                keelObject = ExpansionFactory.CreateCube("Keel Beam", new Vector3(0f, -0.72f, 1.05f), new Vector3(0.22f, 0.5f, 13.2f), keelMaterial, shipRoot, false);
+            }
             keelObject.SetActive(false);
         }
 
@@ -117,22 +133,55 @@ namespace NightVoyage
             statueRoot.position = new Vector3(4.6f, 0f, -4.2f);
             statueRoot.rotation = Quaternion.Euler(0f, -32f, 0f);
 
-            Material robeMaterial = ExpansionFactory.MakeStandard("Statue Robe", new Color(0.42f, 0.05f, 0.05f), 0.05f, 0.42f, new Color(0.18f, 0.01f, 0.01f), 0.5f);
-            Material skinMaterial = ExpansionFactory.MakeStandard("Statue Skin", new Color(0.72f, 0.55f, 0.42f), 0f, 0.35f, Color.black, 0f);
-            Material goldMaterial = ExpansionFactory.MakeStandard("Statue Gold", new Color(0.64f, 0.42f, 0.13f), 0.7f, 0.7f, new Color(0.3f, 0.14f, 0.02f), 0.4f);
             Material stoneMaterial = ExpansionFactory.MakeStandard("Statue Base", new Color(0.1f, 0.13f, 0.15f), 0.05f, 0.25f, Color.black, 0f);
+            ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Pedestal", new Vector3(0f, 0.25f, 0f), new Vector3(1.5f, 0.25f, 1.5f), stoneMaterial, statueRoot, false);
 
-            ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Pedestal", new Vector3(0f, 0.25f, 0f), new Vector3(1.1f, 0.25f, 1.1f), stoneMaterial, statueRoot, false);
-            ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Robe", new Vector3(0f, 1.15f, 0f), new Vector3(0.52f, 0.7f, 0.52f), robeMaterial, statueRoot, false);
-            ExpansionFactory.CreatePrimitive(PrimitiveType.Sphere, "Statue Shoulders", new Vector3(0f, 1.85f, 0f), new Vector3(0.72f, 0.4f, 0.5f), robeMaterial, statueRoot, false);
-            ExpansionFactory.CreatePrimitive(PrimitiveType.Sphere, "Statue Head", new Vector3(0f, 2.25f, 0f), new Vector3(0.3f, 0.34f, 0.3f), skinMaterial, statueRoot, false);
-            ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Hat", new Vector3(0f, 2.48f, 0f), new Vector3(0.24f, 0.09f, 0.24f), goldMaterial, statueRoot, false);
-            ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Arm Left", new Vector3(-0.34f, 1.7f, 0.12f), new Vector3(0.12f, 0.34f, 0.12f), robeMaterial, statueRoot, false).transform.localRotation = Quaternion.Euler(38f, 0f, 12f);
-            GameObject scroll = ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Scroll", new Vector3(-0.3f, 1.62f, 0.4f), new Vector3(0.07f, 0.28f, 0.07f), goldMaterial, statueRoot, false);
-            scroll.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            GameObject zhengHeModel = CourseAssetLoader.InstantiateFittedByHeight(
+                CourseAssetLoader.ZhengHePath,
+                "ZhengHe 3D Model",
+                statueRoot,
+                new Vector3(0f, 0.5f, 0f),
+                Quaternion.Euler(0f, 180f, 0f),
+                2.05f,
+                CourseAssetLoader.ZhengHeControllerPath);
 
-            ExpansionFactory.AddPointLight("Statue Spot", new Vector3(0f, 3.4f, 1.6f), new Color(1f, 0.5f, 0.2f), 1.6f, 6f, statueRoot);
-            ExpansionFactory.AddSign(statueRoot, new Vector3(0f, 0.62f, 0.9f), "航海家 · 郑和", 0.24f, new Color(0.96f, 0.79f, 0.45f), font);
+            if (zhengHeModel != null)
+            {
+                CourseAssetLoader.InstantiateFittedByHeight(
+                    CourseAssetLoader.Soldier01Path,
+                    "Guard Left",
+                    statueRoot,
+                    new Vector3(-1.15f, 0.05f, -0.25f),
+                    Quaternion.Euler(0f, 168f, 0f),
+                    1.78f,
+                    CourseAssetLoader.SoldierControllerPath);
+
+                CourseAssetLoader.InstantiateFittedByHeight(
+                    CourseAssetLoader.Soldier02Path,
+                    "Guard Right",
+                    statueRoot,
+                    new Vector3(1.15f, 0.05f, -0.25f),
+                    Quaternion.Euler(0f, 192f, 0f),
+                    1.78f,
+                    CourseAssetLoader.SoldierControllerPath);
+            }
+            else
+            {
+                Material robeMaterial = ExpansionFactory.MakeStandard("Statue Robe", new Color(0.42f, 0.05f, 0.05f), 0.05f, 0.42f, new Color(0.18f, 0.01f, 0.01f), 0.5f);
+                Material skinMaterial = ExpansionFactory.MakeStandard("Statue Skin", new Color(0.72f, 0.55f, 0.42f), 0f, 0.35f, Color.black, 0f);
+                Material goldMaterial = ExpansionFactory.MakeStandard("Statue Gold", new Color(0.64f, 0.42f, 0.13f), 0.7f, 0.7f, new Color(0.3f, 0.14f, 0.02f), 0.4f);
+
+                ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Robe", new Vector3(0f, 1.15f, 0f), new Vector3(0.52f, 0.7f, 0.52f), robeMaterial, statueRoot, false);
+                ExpansionFactory.CreatePrimitive(PrimitiveType.Sphere, "Statue Shoulders", new Vector3(0f, 1.85f, 0f), new Vector3(0.72f, 0.4f, 0.5f), robeMaterial, statueRoot, false);
+                ExpansionFactory.CreatePrimitive(PrimitiveType.Sphere, "Statue Head", new Vector3(0f, 2.25f, 0f), new Vector3(0.3f, 0.34f, 0.3f), skinMaterial, statueRoot, false);
+                ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Hat", new Vector3(0f, 2.48f, 0f), new Vector3(0.24f, 0.09f, 0.24f), goldMaterial, statueRoot, false);
+                ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Arm Left", new Vector3(-0.34f, 1.7f, 0.12f), new Vector3(0.12f, 0.34f, 0.12f), robeMaterial, statueRoot, false).transform.localRotation = Quaternion.Euler(38f, 0f, 12f);
+                GameObject scroll = ExpansionFactory.CreatePrimitive(PrimitiveType.Cylinder, "Statue Scroll", new Vector3(-0.3f, 1.62f, 0.4f), new Vector3(0.07f, 0.28f, 0.07f), goldMaterial, statueRoot, false);
+                scroll.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            }
+
+            ExpansionFactory.AddPointLight("Statue Spot", new Vector3(0f, 3.4f, -1.6f), new Color(1f, 0.78f, 0.52f), 2.1f, 8f, statueRoot);
+            ExpansionFactory.AddSign(statueRoot, new Vector3(0f, 0.62f, -0.95f), "航海家 · 郑和", 0.24f, new Color(0.96f, 0.79f, 0.45f), font);
         }
 
         private void BuildExhibitPanels()
@@ -144,18 +193,38 @@ namespace NightVoyage
 
         private void CreateExhibitPanel(string id, string title, string content, Vector3 position, float yaw)
         {
-            GameObject panel = ExpansionFactory.CreateWorldCanvas(root, viewCamera, "Exhibit " + id, position, new Vector2(520f, 620f), 0.0021f);
+            GameObject panel = ExpansionFactory.CreateWorldCanvas(root, viewCamera, "Exhibit " + id, position, new Vector2(520f, 680f), 0.0021f);
             panel.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             Image backing = ExpansionFactory.CreateUiImage(panel.transform, "Backing", new Color(0.02f, 0.05f, 0.07f, 0.92f));
             ExpansionFactory.Stretch(backing.rectTransform, 0f);
             ExpansionFactory.AddBorder(panel.transform, new Color(0.58f, 0.43f, 0.18f, 0.9f), 4f);
 
-            Text heading = ExpansionFactory.CreateUiText(panel.transform, "Heading", title, font, 30, TextAnchor.MiddleCenter, new Color(0.97f, 0.79f, 0.43f));
-            ExpansionFactory.SetUiRect(heading.rectTransform, new Vector2(0.06f, 0.86f), new Vector2(0.94f, 0.97f));
+            string iconPath = id == "宝船"
+                ? CourseAssetLoader.UiBaoChuanPath
+                : (id == "郑和" ? CourseAssetLoader.UiZhengHePath : CourseAssetLoader.UiLongGuPath);
+            Sprite frameSprite = CourseAssetLoader.LoadUiSprite(CourseAssetLoader.UiXuanFuTaiPath);
+            Sprite iconSprite = CourseAssetLoader.LoadUiSprite(iconPath);
+            if (frameSprite != null)
+            {
+                Image frameImg = ExpansionFactory.CreateUiImage(panel.transform, "Hex Frame", Color.white);
+                frameImg.sprite = frameSprite;
+                frameImg.preserveAspect = true;
+                ExpansionFactory.SetUiRect(frameImg.rectTransform, new Vector2(0.32f, 0.73f), new Vector2(0.68f, 0.96f));
+            }
+            if (iconSprite != null)
+            {
+                Image iconImg = ExpansionFactory.CreateUiImage(panel.transform, "Exhibit Icon", Color.white);
+                iconImg.sprite = iconSprite;
+                iconImg.preserveAspect = true;
+                ExpansionFactory.SetUiRect(iconImg.rectTransform, new Vector2(0.35f, 0.75f), new Vector2(0.65f, 0.94f));
+            }
+
+            Text heading = ExpansionFactory.CreateUiText(panel.transform, "Heading", title, font, 28, TextAnchor.MiddleCenter, new Color(0.97f, 0.79f, 0.43f));
+            ExpansionFactory.SetUiRect(heading.rectTransform, new Vector2(0.06f, 0.64f), new Vector2(0.94f, 0.74f));
 
             Text body = ExpansionFactory.CreateUiText(panel.transform, "Body", string.Empty, font, 19, TextAnchor.UpperLeft, new Color(0.88f, 0.9f, 0.85f));
-            ExpansionFactory.SetUiRect(body.rectTransform, new Vector2(0.08f, 0.28f), new Vector2(0.92f, 0.82f));
-            body.lineSpacing = 1.2f;
+            ExpansionFactory.SetUiRect(body.rectTransform, new Vector2(0.08f, 0.21f), new Vector2(0.92f, 0.63f));
+            body.lineSpacing = 1.18f;
 
             TypewriterText typewriter = panel.AddComponent<TypewriterText>();
             typewriter.Initialize(body);

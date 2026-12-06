@@ -164,12 +164,17 @@ namespace NightVoyage
 
         private void CreateMaterials()
         {
-            woodMaterial = MakeStandard("Lacquered Wood", new Color(0.24f, 0.105f, 0.045f), 0.16f, 0.42f, Color.black, 0f);
-            darkWoodMaterial = MakeStandard("Dark Wood", new Color(0.075f, 0.038f, 0.024f), 0.08f, 0.3f, Color.black, 0f);
-            deckMaterial = MakeStandard("Deck", new Color(0.31f, 0.16f, 0.075f), 0.05f, 0.32f, Color.black, 0f);
+            woodMaterial = MakeStandard("Lacquered Wood", new Color(0.58f, 0.42f, 0.3f), 0.14f, 0.38f, Color.black, 0f);
+            darkWoodMaterial = MakeStandard("Dark Wood", new Color(0.32f, 0.22f, 0.16f), 0.08f, 0.3f, Color.black, 0f);
+            deckMaterial = MakeStandard("Deck", new Color(0.68f, 0.56f, 0.42f), 0.05f, 0.32f, Color.black, 0f);
             goldMaterial = MakeStandard("Aged Gold", new Color(0.64f, 0.42f, 0.13f), 0.72f, 0.7f, new Color(0.3f, 0.14f, 0.02f), 0.32f);
             redMaterial = MakeStandard("Silk Red", new Color(0.52f, 0.035f, 0.025f), 0.02f, 0.38f, new Color(0.16f, 0.008f, 0.004f), 0.5f);
-            ropeMaterial = MakeStandard("Rope", new Color(0.25f, 0.16f, 0.085f), 0f, 0.18f, Color.black, 0f);
+            ropeMaterial = MakeStandard("Rope", new Color(0.52f, 0.42f, 0.3f), 0f, 0.18f, Color.black, 0f);
+
+            CourseAssetLoader.ApplyTexture(woodMaterial, CourseAssetLoader.HullWoodTex, CourseAssetLoader.HullWoodNormalTex, new Vector2(3f, 2f));
+            CourseAssetLoader.ApplyTexture(darkWoodMaterial, CourseAssetLoader.GunwaleWoodTex, null, new Vector2(4f, 1f));
+            CourseAssetLoader.ApplyTexture(deckMaterial, CourseAssetLoader.DeckWoodTex, CourseAssetLoader.DeckWoodNormalTex, new Vector2(2f, 6f));
+            CourseAssetLoader.ApplyTexture(ropeMaterial, CourseAssetLoader.RopeTex, null, new Vector2(1f, 6f));
             cyanGlowMaterial = MakeStandard("Moon Cyan", new Color(0.08f, 0.34f, 0.46f), 0.12f, 0.65f, new Color(0.08f, 0.76f, 0.9f), 2.8f);
             orangeGlowMaterial = MakeStandard("Lantern Orange", new Color(0.8f, 0.29f, 0.045f), 0.06f, 0.58f, new Color(1f, 0.31f, 0.055f), 4.2f);
             lanternMaterial = MakeStandard("Lantern Paper", new Color(0.88f, 0.25f, 0.055f), 0f, 0.5f, new Color(1f, 0.22f, 0.03f), 2.6f);
@@ -185,8 +190,17 @@ namespace NightVoyage
             sailMaterial.name = "Weathered Sail Cloth";
             if (sailMaterial.HasProperty("_Color"))
             {
-                sailMaterial.SetColor("_Color", new Color(0.3f, 0.215f, 0.115f, 1f));
-                sailMaterial.SetColor("_Emission", new Color(0.035f, 0.018f, 0.006f, 1f));
+                Texture2D sailTex = Resources.Load<Texture2D>(CourseAssetLoader.SailFabricTex);
+                if (sailTex != null && sailMaterial.HasProperty("_MainTex"))
+                {
+                    sailMaterial.SetTexture("_MainTex", sailTex);
+                    sailMaterial.SetColor("_Color", new Color(0.76f, 0.66f, 0.5f, 1f));
+                }
+                else
+                {
+                    sailMaterial.SetColor("_Color", new Color(0.3f, 0.215f, 0.115f, 1f));
+                }
+                sailMaterial.SetColor("_Emission", new Color(0.045f, 0.026f, 0.01f, 1f));
                 sailMaterial.SetColor("_Rim", new Color(0.2f, 0.27f, 0.32f, 1f));
             }
 
@@ -332,6 +346,8 @@ namespace NightVoyage
             AddSign(shipRoot, new Vector3(0f, 2.22f, -4.0f), "掌舵", 0.34f, new Color(0.96f, 0.79f, 0.45f));
             AddSign(shipRoot, new Vector3(1.62f, 1.8f, -2.05f), "风暴时收帆", 0.18f, new Color(0.96f, 0.55f, 0.31f));
 
+            BuildDeckCrew(shipRoot);
+
             Transform driftingRoot = new GameObject("Drifting Sea Objects").transform;
             driftingRoot.SetParent(transform, false);
             List<Transform> drifting = BuildReefLaneObjects(driftingRoot);
@@ -472,8 +488,49 @@ namespace NightVoyage
             sail.GetComponent<MeshFilter>().sharedMesh = sailMesh;
             sail.GetComponent<MeshRenderer>().sharedMaterial = sailMaterial;
 
-            GameObject pennant = CreateFlag(parent, basePosition + new Vector3(0f, height + 0.35f, -0.04f));
-            pennant.GetComponent<FlagWave>().SetWind(0.6f);
+            GameObject pennant = CourseAssetLoader.InstantiateFittedByHeight(
+                height > 7f ? CourseAssetLoader.Flag02Path : CourseAssetLoader.Flag03Path,
+                "Ming Banner",
+                parent,
+                basePosition + new Vector3(0f, height - 0.2f, -0.04f),
+                Quaternion.Euler(0f, 90f, 0f),
+                1.45f,
+                height > 7f ? CourseAssetLoader.Flag02ControllerPath : CourseAssetLoader.Flag03ControllerPath);
+            if (pennant == null)
+            {
+                pennant = CreateFlag(parent, basePosition + new Vector3(0f, height + 0.35f, -0.04f));
+                pennant.GetComponent<FlagWave>().SetWind(0.6f);
+            }
+        }
+
+        private void BuildDeckCrew(Transform shipRoot)
+        {
+            CourseAssetLoader.InstantiateFittedByHeight(
+                CourseAssetLoader.ZhengHePath,
+                "Captain Zheng He",
+                shipRoot,
+                new Vector3(0f, 0.47f, 6.1f),
+                Quaternion.Euler(0f, 180f, 0f),
+                1.82f,
+                CourseAssetLoader.ZhengHeControllerPath);
+
+            CourseAssetLoader.InstantiateFittedByHeight(
+                CourseAssetLoader.Soldier01Path,
+                "Crew Port Watch",
+                shipRoot,
+                new Vector3(-1.55f, 0.47f, 1.15f),
+                Quaternion.Euler(0f, 35f, 0f),
+                1.72f,
+                CourseAssetLoader.SoldierControllerPath);
+
+            CourseAssetLoader.InstantiateFittedByHeight(
+                CourseAssetLoader.Soldier02Path,
+                "Crew Starboard Watch",
+                shipRoot,
+                new Vector3(1.55f, 0.47f, 3.65f),
+                Quaternion.Euler(0f, -35f, 0f),
+                1.72f,
+                CourseAssetLoader.SoldierControllerPath);
         }
 
         private static Mesh BuildHullMesh()
@@ -484,14 +541,20 @@ namespace NightVoyage
             const float keelY = -1.12f;
 
             Vector3[] vertices = new Vector3[zStations.Length * 4];
+            Vector2[] uvs = new Vector2[vertices.Length];
             for (int i = 0; i < zStations.Length; i++)
             {
                 float width = halfWidths[i];
                 float z = zStations[i];
+                float vCoord = i / (float)(zStations.Length - 1);
                 vertices[i * 4] = new Vector3(-width, deckY, z);
                 vertices[i * 4 + 1] = new Vector3(width, deckY, z);
                 vertices[i * 4 + 2] = new Vector3(-width * 0.64f, keelY, z);
                 vertices[i * 4 + 3] = new Vector3(width * 0.64f, keelY, z);
+                uvs[i * 4] = new Vector2(0f, vCoord);
+                uvs[i * 4 + 1] = new Vector2(1f, vCoord);
+                uvs[i * 4 + 2] = new Vector2(0.25f, vCoord);
+                uvs[i * 4 + 3] = new Vector2(0.75f, vCoord);
             }
 
             List<int> triangles = new List<int>();
@@ -512,6 +575,7 @@ namespace NightVoyage
             Mesh mesh = new Mesh();
             mesh.name = "Procedural Bao Chuan Hull";
             mesh.vertices = vertices;
+            mesh.uv = uvs;
             mesh.triangles = triangles.ToArray();
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
