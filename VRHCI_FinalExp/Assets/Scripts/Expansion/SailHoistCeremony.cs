@@ -16,6 +16,7 @@ namespace NightVoyage
         private Transform shipRoot;
         private readonly List<Transform> sails = new List<Transform>();
         private readonly List<float> sailHomeY = new List<float>();
+        private readonly List<float> sailDropDistance = new List<float>();
         private float progress;
         private bool completed;
         private bool active;
@@ -70,10 +71,13 @@ namespace NightVoyage
             Transform[] children = shipRoot.GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < children.Length; i++)
             {
-                if (children[i].name == "Sail")
+                string n = children[i].name;
+                if (n == "Sail" || n == "Object968" || n == "Object969")
                 {
                     sails.Add(children[i]);
                     sailHomeY.Add(children[i].localPosition.y);
+                    float scaleY = children[i].parent != null ? Mathf.Max(0.05f, Mathf.Abs(children[i].parent.lossyScale.y)) : 1f;
+                    sailDropDistance.Add(1.5f / scaleY);
                 }
             }
         }
@@ -104,7 +108,7 @@ namespace NightVoyage
             for (int i = 0; i < sails.Count; i++)
             {
                 Vector3 position = sails[i].localPosition;
-                position.y = sailHomeY[i] - 1.5f;
+                position.y = sailHomeY[i] - sailDropDistance[i];
                 sails[i].localPosition = position;
             }
         }
@@ -197,7 +201,7 @@ namespace NightVoyage
             for (int i = 0; i < sails.Count; i++)
             {
                 Vector3 position = sails[i].localPosition;
-                position.y = Mathf.Lerp(sailHomeY[i] - 1.5f, sailHomeY[i], Mathf.SmoothStep(0f, 1f, progress));
+                position.y = Mathf.Lerp(sailHomeY[i] - sailDropDistance[i], sailHomeY[i], Mathf.SmoothStep(0f, 1f, progress));
                 sails[i].localPosition = position;
             }
             if (instructionText != null)

@@ -31,6 +31,38 @@ namespace NightVoyage
         public const string UiLongGuPath = "CourseAssets/UI/longgu";
         public const string UiXuanFuTaiPath = "CourseAssets/UI/xuanfutai";
 
+        public static readonly Vector3 MainShipLocalPosition = new Vector3(0f, -1.72f, 0f);
+        public static readonly Quaternion MainShipLocalRotation = Quaternion.Euler(0f, -90f, 0f);
+        public const float MainShipScale = 0.18f;
+
+        public static GameObject InstantiateCourseShip(
+            string resourcePath,
+            string instanceName,
+            Transform parent,
+            Vector3 localPosition,
+            Quaternion localRotation,
+            float uniformScale,
+            bool removeColliders = true)
+        {
+            GameObject prefab = Resources.Load<GameObject>(resourcePath);
+            if (prefab == null)
+            {
+                return null;
+            }
+
+            GameObject instance = Object.Instantiate(prefab, parent, false);
+            instance.name = instanceName;
+            instance.transform.localPosition = localPosition;
+            instance.transform.localRotation = localRotation;
+            instance.transform.localScale = Vector3.one * uniformScale;
+
+            if (removeColliders)
+            {
+                StripColliders(instance);
+            }
+            return instance;
+        }
+
         public static GameObject InstantiateFittedByHeight(
             string resourcePath,
             string instanceName,

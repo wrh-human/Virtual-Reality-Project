@@ -29,6 +29,7 @@ namespace NightVoyage
         private VoyageAudio audioDirector;
         private PlayerView playerView;
         private Transform root;
+        private GameObject courseBaoChuan;
         private Renderer shipHull;
         private GameObject keelObject;
         private Transform statueRoot;
@@ -68,6 +69,11 @@ namespace NightVoyage
 
             if (shipRoot != null)
             {
+                Transform courseTransform = shipRoot.Find("Course BaoChuan");
+                if (courseTransform != null)
+                {
+                    courseBaoChuan = courseTransform.gameObject;
+                }
                 Transform hullTransform = shipRoot.Find("Hull Mesh");
                 if (hullTransform != null)
                 {
@@ -88,6 +94,10 @@ namespace NightVoyage
         public void Destroy()
         {
             StopAllCoroutines();
+            if (courseBaoChuan != null)
+            {
+                courseBaoChuan.SetActive(true);
+            }
             if (shipHull != null)
             {
                 shipHull.enabled = true;
@@ -105,18 +115,32 @@ namespace NightVoyage
 
         private void BuildKeel(Transform shipRoot)
         {
-            keelObject = CourseAssetLoader.InstantiateFittedByLength(
-                CourseAssetLoader.KeelPath,
-                "Course Keel Structure",
-                shipRoot,
-                new Vector3(0f, -0.35f, 1.0f),
-                Quaternion.identity,
-                14.2f,
-                false,
-                true);
+            if (courseBaoChuan != null)
+            {
+                keelObject = CourseAssetLoader.InstantiateCourseShip(
+                    CourseAssetLoader.KeelPath,
+                    "Course Keel Structure",
+                    shipRoot,
+                    CourseAssetLoader.MainShipLocalPosition,
+                    CourseAssetLoader.MainShipLocalRotation,
+                    CourseAssetLoader.MainShipScale,
+                    true);
+            }
+            else
+            {
+                keelObject = CourseAssetLoader.InstantiateFittedByLength(
+                    CourseAssetLoader.KeelPath,
+                    "Course Keel Structure",
+                    shipRoot,
+                    new Vector3(0f, -0.35f, 1.0f),
+                    Quaternion.identity,
+                    14.2f,
+                    false,
+                    true);
+            }
             if (keelObject != null)
             {
-                CourseAssetLoader.ApplyEmissiveHighlight(keelObject, new Color(0.85f, 0.36f, 0.08f), 0.32f);
+                CourseAssetLoader.ApplyEmissiveHighlight(keelObject, new Color(0.85f, 0.36f, 0.08f), 0.28f);
             }
             else
             {
@@ -284,6 +308,10 @@ namespace NightVoyage
 
         private void ShowKeel(bool visible)
         {
+            if (courseBaoChuan != null)
+            {
+                courseBaoChuan.SetActive(!visible);
+            }
             if (shipHull != null)
             {
                 shipHull.enabled = !visible;

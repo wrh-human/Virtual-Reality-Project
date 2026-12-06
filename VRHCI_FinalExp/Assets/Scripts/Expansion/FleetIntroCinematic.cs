@@ -90,12 +90,13 @@ namespace NightVoyage
 
         private void BuildFleet()
         {
-            const int count = 34;
+            bool hasCourseShip = Resources.Load<GameObject>(CourseAssetLoader.BaoChuanPath) != null;
+            int count = hasCourseShip ? 18 : 34;
             for (int i = 0; i < count; i++)
             {
-                float lane = (i % 2 == 0 ? -1f : 1f) * Random.Range(8f, 66f);
+                float lane = (i % 2 == 0 ? -1f : 1f) * Random.Range(10f, 68f);
                 float depth = Random.Range(26f, 120f);
-                float scale = Mathf.Lerp(1.35f, 0.35f, Mathf.InverseLerp(8f, 66f, Mathf.Abs(lane)));
+                float scale = Mathf.Lerp(1.2f, 0.45f, Mathf.InverseLerp(10f, 68f, Mathf.Abs(lane)));
                 Transform ship = BuildFleetShip(new Vector3(lane, -0.5f, depth), scale);
                 ships.Add(ship);
                 shipSpeeds.Add(Random.Range(2.4f, 4.6f) * scale);
@@ -109,6 +110,22 @@ namespace NightVoyage
             shipRoot.position = position;
             shipRoot.rotation = Quaternion.Euler(0f, Random.Range(-6f, 6f), 0f);
             shipRoot.localScale = Vector3.one * scale;
+
+            GameObject courseShip = CourseAssetLoader.InstantiateCourseShip(
+                CourseAssetLoader.BaoChuanPath,
+                "Fleet BaoChuan",
+                shipRoot,
+                new Vector3(0f, -0.8f, 0f),
+                Quaternion.Euler(0f, 90f, 0f),
+                0.095f,
+                true);
+
+            if (courseShip != null)
+            {
+                ExpansionFactory.CreatePrimitive(PrimitiveType.Sphere, "Fleet Lantern Bow", new Vector3(0f, 1.4f, -4.1f), Vector3.one * 0.34f, lanternMaterial, shipRoot, false);
+                ExpansionFactory.CreatePrimitive(PrimitiveType.Sphere, "Fleet Lantern Stern", new Vector3(0f, 1.9f, 3.6f), Vector3.one * 0.3f, lanternMaterial, shipRoot, false);
+                return shipRoot;
+            }
 
             ExpansionFactory.CreateCube("Fleet Hull", new Vector3(0f, 0.3f, 0f), new Vector3(2.4f, 0.7f, 7.4f), woodMaterial, shipRoot, false);
             ExpansionFactory.CreateCube("Fleet Bow", new Vector3(0f, 0.55f, 3.9f), new Vector3(1.6f, 0.9f, 0.9f), woodMaterial, shipRoot, false);

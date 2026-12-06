@@ -305,30 +305,42 @@ namespace NightVoyage
             Transform shipRoot = new GameObject("Bao Chuan").transform;
             shipRoot.SetParent(transform, false);
 
-            GameObject hull = new GameObject("Hull Mesh", typeof(MeshFilter), typeof(MeshRenderer));
-            hull.transform.SetParent(shipRoot, false);
-            hull.GetComponent<MeshFilter>().sharedMesh = BuildHullMesh();
-            hull.GetComponent<MeshRenderer>().sharedMaterial = woodMaterial;
+            GameObject courseShip = CourseAssetLoader.InstantiateCourseShip(
+                CourseAssetLoader.BaoChuanPath,
+                "Course BaoChuan",
+                shipRoot,
+                CourseAssetLoader.MainShipLocalPosition,
+                CourseAssetLoader.MainShipLocalRotation,
+                CourseAssetLoader.MainShipScale,
+                true);
 
-            CreateCube("Main Deck", new Vector3(0f, 0.39f, 0.9f), new Vector3(4.45f, 0.15f, 13.6f), deckMaterial, shipRoot);
-            CreateCube("Port Gunwale", new Vector3(-2.18f, 0.83f, 0.8f), new Vector3(0.16f, 0.22f, 12.8f), darkWoodMaterial, shipRoot);
-            CreateCube("Starboard Gunwale", new Vector3(2.18f, 0.83f, 0.8f), new Vector3(0.16f, 0.22f, 12.8f), darkWoodMaterial, shipRoot);
-            CreateCube("Stern Rail", new Vector3(0f, 0.9f, -5.85f), new Vector3(4.45f, 0.18f, 0.16f), darkWoodMaterial, shipRoot);
-
-            for (int i = -5; i <= 5; i++)
+            if (courseShip == null)
             {
-                float z = i * 1.15f;
-                CreateCube("Port Rail Post", new Vector3(-2.16f, 1.04f, z), new Vector3(0.12f, 0.5f, 0.12f), darkWoodMaterial, shipRoot);
-                CreateCube("Starboard Rail Post", new Vector3(2.16f, 1.04f, z), new Vector3(0.12f, 0.5f, 0.12f), darkWoodMaterial, shipRoot);
+                GameObject hull = new GameObject("Hull Mesh", typeof(MeshFilter), typeof(MeshRenderer));
+                hull.transform.SetParent(shipRoot, false);
+                hull.GetComponent<MeshFilter>().sharedMesh = BuildHullMesh();
+                hull.GetComponent<MeshRenderer>().sharedMaterial = woodMaterial;
+
+                CreateCube("Main Deck", new Vector3(0f, 0.39f, 0.9f), new Vector3(4.45f, 0.15f, 13.6f), deckMaterial, shipRoot);
+                CreateCube("Port Gunwale", new Vector3(-2.18f, 0.83f, 0.8f), new Vector3(0.16f, 0.22f, 12.8f), darkWoodMaterial, shipRoot);
+                CreateCube("Starboard Gunwale", new Vector3(2.18f, 0.83f, 0.8f), new Vector3(0.16f, 0.22f, 12.8f), darkWoodMaterial, shipRoot);
+                CreateCube("Stern Rail", new Vector3(0f, 0.9f, -5.85f), new Vector3(4.45f, 0.18f, 0.16f), darkWoodMaterial, shipRoot);
+
+                for (int i = -5; i <= 5; i++)
+                {
+                    float z = i * 1.15f;
+                    CreateCube("Port Rail Post", new Vector3(-2.16f, 1.04f, z), new Vector3(0.12f, 0.5f, 0.12f), darkWoodMaterial, shipRoot);
+                    CreateCube("Starboard Rail Post", new Vector3(2.16f, 1.04f, z), new Vector3(0.12f, 0.5f, 0.12f), darkWoodMaterial, shipRoot);
+                }
+
+                BuildMast(shipRoot, new Vector3(0f, 0.42f, 5.25f), 8.1f, 4.35f, 2.55f);
+                BuildMast(shipRoot, new Vector3(0f, 0.42f, 2.35f), 6.6f, 3.55f, 2.1f);
+
+                CreateRope(shipRoot, new Vector3(0f, 8.35f, 5.25f), new Vector3(0f, 1.15f, -5.6f), ropeMaterial, 0.026f);
+                CreateRope(shipRoot, new Vector3(0f, 6.65f, 2.35f), new Vector3(-2.15f, 0.95f, -4.8f), ropeMaterial, 0.022f);
+                CreateRope(shipRoot, new Vector3(0f, 6.65f, 2.35f), new Vector3(2.15f, 0.95f, -4.8f), ropeMaterial, 0.022f);
+                CreateRope(shipRoot, new Vector3(0f, 8.35f, 5.25f), new Vector3(0f, 0.9f, 7.6f), ropeMaterial, 0.022f);
             }
-
-            BuildMast(shipRoot, new Vector3(0f, 0.42f, 5.25f), 8.1f, 4.35f, 2.55f);
-            BuildMast(shipRoot, new Vector3(0f, 0.42f, 2.35f), 6.6f, 3.55f, 2.1f);
-
-            CreateRope(shipRoot, new Vector3(0f, 8.35f, 5.25f), new Vector3(0f, 1.15f, -5.6f), ropeMaterial, 0.026f);
-            CreateRope(shipRoot, new Vector3(0f, 6.65f, 2.35f), new Vector3(-2.15f, 0.95f, -4.8f), ropeMaterial, 0.022f);
-            CreateRope(shipRoot, new Vector3(0f, 6.65f, 2.35f), new Vector3(2.15f, 0.95f, -4.8f), ropeMaterial, 0.022f);
-            CreateRope(shipRoot, new Vector3(0f, 8.35f, 5.25f), new Vector3(0f, 0.9f, 7.6f), ropeMaterial, 0.022f);
 
             BuildLantern(shipRoot, new Vector3(-1.8f, 1.18f, -5.45f));
             BuildLantern(shipRoot, new Vector3(1.8f, 1.18f, -5.45f));
@@ -336,12 +348,12 @@ namespace NightVoyage
 
             GameObject heroLight = new GameObject("Lantern Pool");
             heroLight.transform.SetParent(shipRoot, false);
-            heroLight.transform.localPosition = new Vector3(0f, 2.3f, -0.5f);
+            heroLight.transform.localPosition = new Vector3(0f, 3.2f, -0.5f);
             Light point = heroLight.AddComponent<Light>();
             point.type = LightType.Point;
-            point.color = new Color(1f, 0.45f, 0.13f);
-            point.range = 10f;
-            point.intensity = 1.15f;
+            point.color = new Color(1f, 0.58f, 0.24f);
+            point.range = 16f;
+            point.intensity = 1.65f;
             point.shadows = LightShadows.None;
 
             HelmWheel wheel = BuildWheel(shipRoot);

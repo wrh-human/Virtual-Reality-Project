@@ -86,11 +86,31 @@ namespace NightVoyage
         {
             shipRoot = new GameObject("Workshop Bao Chuan").transform;
             shipRoot.SetParent(root, false);
-            shipRoot.position = new Vector3(0f, 1.1f, -4.4f);
+            shipRoot.position = new Vector3(0f, 0.7f, -4.4f);
             shipRoot.rotation = Quaternion.Euler(0f, 24f, 0f);
-            shipRoot.localScale = Vector3.one * 0.36f;
 
-            ExpansionFactory.AddPointLight("Workshop Key Light", new Vector3(0f, 4f, 2f), new Color(1f, 0.6f, 0.28f), 1.5f, 9f, shipRoot);
+            ExpansionFactory.AddPointLight("Workshop Key Light", new Vector3(0f, 3.8f, 1.8f), new Color(1f, 0.72f, 0.38f), 2.1f, 12f, shipRoot);
+
+            GameObject courseShip = CourseAssetLoader.InstantiateCourseShip(
+                CourseAssetLoader.BaoChuanPath,
+                "Workshop Real BaoChuan",
+                shipRoot,
+                Vector3.zero,
+                Quaternion.Euler(0f, -90f, 0f),
+                0.055f,
+                true);
+
+            if (courseShip != null && TryBuildCourseWorkshopParts(courseShip.transform))
+            {
+                return;
+            }
+            if (courseShip != null)
+            {
+                Destroy(courseShip);
+            }
+
+            shipRoot.position = new Vector3(0f, 1.1f, -4.4f);
+            shipRoot.localScale = Vector3.one * 0.36f;
 
             Part hull = CreatePart("船体", "V形尖底船身，甲板平整，船舷下削如刃。", null, new Vector3(0f, 0f, 0f), new Vector3(-5.5f, 0f, 0f));
             hull.Body = ExpansionFactory.CreatePrimitive(PrimitiveType.Cube, "Part Hull", Vector3.zero, new Vector3(4.4f, 1.1f, 13.4f), woodMaterial, shipRoot, true).transform;
@@ -135,6 +155,119 @@ namespace NightVoyage
             Part rudder = CreatePart("船舵", "尾舵定航向，牵之以舵轮。", null, new Vector3(0f, -0.1f, -6.4f), new Vector3(-4.2f, -1.4f, -1.8f));
             rudder.Body = ExpansionFactory.CreatePrimitive(PrimitiveType.Cube, "Part Rudder", new Vector3(0f, -0.1f, -6.4f), new Vector3(0.24f, 1.6f, 0.9f), darkWoodMaterial, shipRoot, true).transform;
             Register(rudder, darkWoodMaterial);
+        }
+
+        private bool TryBuildCourseWorkshopParts(Transform courseShip)
+        {
+            Transform hullObj = FindDescendant(courseShip, "Object974");
+            Transform sailA = FindDescendant(courseShip, "Object968");
+            Transform sailB = FindDescendant(courseShip, "Object969");
+            Transform flagObj = FindDescendant(courseShip, "Qi");
+            Transform deckFore = FindDescendant(courseShip, "Object964");
+            Transform deckAft = FindDescendant(courseShip, "Object965");
+            if (hullObj == null || sailA == null || flagObj == null)
+            {
+                return false;
+            }
+
+            RegisterCoursePart("船体与楼台", "四层楼台与V形尖底船身，雕龙画彩，可容千余人。", WrapCourseSubmesh("Workshop Hull", hullObj, new Vector3(2.2f, 1.8f, 4.8f)), new Vector3(-2.3f, 0.1f, 0f));
+
+            Transform sailsGroup = new GameObject("Workshop Sails").transform;
+            sailsGroup.SetParent(shipRoot, false);
+            sailsGroup.localPosition = Vector3.zero;
+            sailA.SetParent(sailsGroup, true);
+            if (sailB != null)
+            {
+                sailB.SetParent(sailsGroup, true);
+            }
+            AddWorldBoxCollider(sailsGroup.gameObject, new Vector3(0f, 1.85f, 0.2f), new Vector3(1.5f, 2.0f, 4.4f));
+            RegisterCoursePart("九桅硬帆", "九桅十二帆可随风转向，借八面来风远航西洋。", sailsGroup, new Vector3(2.2f, 0.85f, 0.35f));
+
+            RegisterCoursePart("明代旌旗", "主桅与船楼旌旗标示旗舰号令，辨风向、壮船威。", WrapCourseSubmesh("Workshop Flags", flagObj, new Vector3(1.6f, 2.2f, 4.2f)), new Vector3(1.9f, 1.45f, -0.6f));
+
+            if (deckFore != null)
+            {
+                RegisterCoursePart("前甲板舱盖", "水密隔舱顶盖，遇礁破损一舱而不沉全船。", WrapCourseSubmesh("Workshop Fore Deck", deckFore, new Vector3(1.0f, 0.55f, 1.1f)), new Vector3(-0.7f, 1.35f, 1.0f));
+            }
+            if (deckAft != null)
+            {
+                RegisterCoursePart("后甲板舱盖", "中后舱储粮储水，保障万人远洋数月补给。", WrapCourseSubmesh("Workshop Aft Deck", deckAft, new Vector3(1.0f, 0.55f, 1.1f)), new Vector3(0.7f, 1.35f, -1.0f));
+            }
+
+            Transform keelWrapper = new GameObject("Workshop Real Keel").transform;
+            keelWrapper.SetParent(shipRoot, false);
+            keelWrapper.localPosition = Vector3.zero;
+            GameObject keelModel = CourseAssetLoader.InstantiateCourseShip(
+                CourseAssetLoader.KeelPath,
+                "Course Keel Mesh",
+                keelWrapper,
+                Vector3.zero,
+                Quaternion.Euler(0f, -90f, 0f),
+                0.055f,
+                true);
+            if (keelModel != null)
+            {
+                AddWorldBoxCollider(keelWrapper.gameObject, new Vector3(0f, 0.9f, 0f), new Vector3(1.8f, 1.5f, 4.6f));
+                CourseAssetLoader.ApplyEmissiveHighlight(keelModel, new Color(0.85f, 0.34f, 0.06f), 0.25f);
+                RegisterCoursePart("贯通龙骨", "贯通首尾的中脊与肋骨，支撑巨舰、抗御惊涛骇浪。", keelWrapper, new Vector3(0f, -1.15f, 0f));
+            }
+            else
+            {
+                Destroy(keelWrapper.gameObject);
+            }
+
+            Destroy(courseShip.gameObject);
+            return parts.Count >= 4;
+        }
+
+        private Transform WrapCourseSubmesh(string wrapperName, Transform submesh, Vector3 colliderSize)
+        {
+            Transform wrapper = new GameObject(wrapperName).transform;
+            wrapper.SetParent(shipRoot, false);
+            wrapper.localPosition = Vector3.zero;
+            submesh.SetParent(wrapper, true);
+            Renderer r = wrapper.GetComponentInChildren<Renderer>(true);
+            Vector3 center = r != null ? wrapper.InverseTransformPoint(r.bounds.center) : new Vector3(0f, 1.2f, 0f);
+            AddWorldBoxCollider(wrapper.gameObject, center, colliderSize);
+            return wrapper;
+        }
+
+        private static void AddWorldBoxCollider(GameObject target, Vector3 center, Vector3 size)
+        {
+            BoxCollider col = target.AddComponent<BoxCollider>();
+            col.center = center;
+            col.size = size;
+        }
+
+        private void RegisterCoursePart(string name, string description, Transform body, Vector3 explodedOffset)
+        {
+            Part part = CreatePart(name, description, body, body.localPosition, explodedOffset);
+            part.Body = body;
+            Register(part, null);
+            if (part.Plaque != null)
+            {
+                Renderer r = body.GetComponentInChildren<Renderer>(true);
+                Vector3 plaquePos = r != null ? body.InverseTransformPoint(r.bounds.center) + Vector3.up * 1.15f : new Vector3(0f, 2.2f, 0f);
+                part.Plaque.transform.localPosition = plaquePos;
+                TextMesh tm = part.Plaque.GetComponent<TextMesh>();
+                if (tm != null)
+                {
+                    tm.characterSize = 0.055f;
+                }
+            }
+        }
+
+        private static Transform FindDescendant(Transform rootTransform, string targetName)
+        {
+            Transform[] children = rootTransform.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+            {
+                if (children[i].name == targetName)
+                {
+                    return children[i];
+                }
+            }
+            return null;
         }
 
         private Transform BuildMastPart(string name, Vector3 position, float height, float sailWidth, float sailHeight)
