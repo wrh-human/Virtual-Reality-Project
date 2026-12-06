@@ -1,0 +1,194 @@
+fileFormatVersion: 2
+guid: 8795da22917709d4d960a695620bd3f2
+timeCreated: 1476787320
+licenseType: Pro
+ModelImporter:
+  serializedVersion: 19
+  fileIDToRecycleName:
+    100000: Bip02
+    100002: Bip02 Head
+    100004: Bip02 L Calf
+    100006: Bip02 L Clavicle
+    100008: Bip02 L Finger0
+    100010: Bip02 L Finger01
+    100012: Bip02 L Finger1
+    100014: Bip02 L Finger11
+    100016: Bip02 L Finger2
+    100018: Bip02 L Finger21
+    100020: Bip02 L Foot
+    100022: Bip02 L Forearm
+    100024: Bip02 L Hand
+    100026: Bip02 L Thigh
+    100028: Bip02 L Toe0
+    100030: Bip02 L UpperArm
+    100032: Bip02 Neck
+    100034: Bip02 Pelvis
+    100036: Bip02 R Calf
+    100038: Bip02 R Clavicle
+    100040: Bip02 R Finger0
+    100042: Bip02 R Finger01
+    100044: Bip02 R Finger1
+    100046: Bip02 R Finger11
+    100048: Bip02 R Finger2
+    100050: Bip02 R Finger21
+    100052: Bip02 R Foot
+    100054: Bip02 R Forearm
+    100056: Bip02 R Hand
+    100058: Bip02 R Thigh
+    100060: Bip02 R Toe0
+    100062: Bip02 R UpperArm
+    100064: Bip02 Spine
+    100066: Bip02 Spine1
+    100068: Bip02 Spine2
+    100070: Bip_root
+    100072: Bone01
+    100074: Bone02
+    100076: Bone03
+    100078: Bone04
+    100080: Bone05
+    100082: Bone06
+    100084: Bone07
+    100086: Bone08
+    100088: Bone09
+    100090: Bone10
+    100092: Bone11
+    100094: Bone12
+    100096: Bone13
+    100098: Bone21
+    100100: Bone22
+    100102: Bone23
+    100104: Bone24
+    100106: Bone_eye_01
+    100108: Bone_eye_02
+    100110: Bone_eye_03
+    100112: Bone_Lweapon
+    100114: Bone_Rweapon
+    100116: pc_m_wu_01body_007l
+    100118: //RootNode
+    400000: Bip02
+    400002: Bip02 Head
+    400004: Bip02 L Calf
+    400006: Bip02 L Clavicle
+    400008: Bip02 L Finger0
+    400010: Bip02 L Finger01
+    400012: Bip02 L Finger1
+    400014: Bip02 L Finger11
+    400016: Bip02 L Finger2
+    400018: Bip02 L Finger21
+    400020: Bip02 L Foot
+    400022: Bip02 L Forearm
+    400024: Bip02 L Hand
+    400026: Bip02 L Thigh
+    400028: Bip02 L Toe0
+    400030: Bip02 L UpperArm
+    400032: Bip02 Neck
+    400034: Bip02 Pelvis
+    400036: Bip02 R Calf
+    400038: Bip02 R Clavicle
+    400040: Bip02 R Finger0
+    400042: Bip02 R Finger01
+    400044: Bip02 R Finger1
+    400046: Bip02 R Finger11
+    400048: Bip02 R Finger2
+    400050: Bip02 R Finger21
+    400052: Bip02 R Foot
+    400054: Bip02 R Forearm
+    400056: Bip02 R Hand
+    400058: Bip02 R Thigh
+    400060: Bip02 R Toe0
+    400062: Bip02 R UpperArm
+    400064: Bip02 Spine
+    400066: Bip02 Spine1
+    400068: Bip02 Spine2
+    400070: Bip_root
+    400072: Bone01
+    400074: Bone02
+    400076: Bone03
+    400078: Bone04
+    400080: Bone05
+    400082: Bone06
+    400084: Bone07
+    400086: Bone08
+    400088: Bone09
+    400090: Bone10
+    400092: Bone11
+    400094: Bone12
+    400096: Bone13
+    400098: Bone21
+    400100: Bone22
+    400102: Bone23
+    400104: Bone24
+    400106: Bone_eye_01
+    400108: Bone_eye_02
+    400110: Bone_eye_03
+    400112: Bone_Lweapon
+    400114: Bone_Rweapon
+    400116: pc_m_wu_01body_007l
+    400118: //RootNode
+    4300000: pc_m_wu_01body_007l
+    9500000: //RootNode
+    13700000: pc_m_wu_01body_007l
+  materials:
+    importMaterials: 1
+    materialName: 0
+    materialSearch: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleRotations: 1
+    optimizeGameObjects: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    importBlendShapes: 1
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    optimizeMeshForGPU: 1
+    keepQuads: 0
+    weldVertices: 1
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 1
+  copyAvatar: 0
+  humanDescription:
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  animationType: 2
+  humanoidOversampling: 1
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

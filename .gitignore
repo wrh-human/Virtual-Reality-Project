@@ -1,0 +1,19 @@
+# macOS 系统文件
+.DS_Store
+
+# Unity 自动生成的缓存/IDE 文件（打开工程时会重新生成，无需上传）
+**/Library/
+**/Temp/
+**/Logs/
+**/obj/
+**/.vs/
+*.csproj
+*.sln
+*.userprefs
+
+# 超过 GitHub 单文件 100MB 限制的大文件（仅保留在本地，不上传）
+综合项目开发资源包/NDVRResources.unitypackage
+综合项目开发资源包/工程文件.zip
+综合项目开发资源包/在线学习视频/1-外部资源导入.mp4
+综合项目开发资源包/项目中涉及到的注释代码/郑和下西洋_单个按钮解释说明.mp4
+综合项目开发资源包/工程文件/Assets/NDVRresources/SceneRcs/ZhengHeXiaXiYang/Models/Ships/BaoChuan.FBX
