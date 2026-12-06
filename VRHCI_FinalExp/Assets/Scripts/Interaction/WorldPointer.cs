@@ -11,7 +11,7 @@ namespace NightVoyage
         private Material lineMaterial;
         private IPointerTarget currentTarget;
         private MonoBehaviour currentBehaviour;
-        private float maxDistance = 9f;
+        private float maxDistance = 24f;
 
         public void Initialize(Camera cameraForPointer, Material pointerMaterial, Transform overrideOrigin = null)
         {
@@ -72,19 +72,19 @@ namespace NightVoyage
 
             if (nextBehaviour != currentBehaviour)
             {
-                if (currentTarget != null)
+                if (currentTarget != null && currentBehaviour != null)
                 {
                     currentTarget.OnPointerExit();
                 }
                 currentTarget = nextTarget;
                 currentBehaviour = nextBehaviour;
-                if (currentTarget != null)
+                if (currentTarget != null && currentBehaviour != null)
                 {
                     currentTarget.OnPointerEnter();
                 }
             }
 
-            if (currentTarget != null)
+            if (currentTarget != null && currentBehaviour != null)
             {
                 currentTarget.OnPointerStay(
                     Time.deltaTime,

@@ -38,6 +38,7 @@ namespace NightVoyage
         private readonly Dictionary<string, bool> visited = new Dictionary<string, bool>();
         private readonly List<GameObject> exhibitPanels = new List<GameObject>();
         private GameObject departureRoot;
+        private Coroutine restoreHullCoroutine;
         private bool completed;
         private bool touring;
 
@@ -86,6 +87,16 @@ namespace NightVoyage
 
         public void Destroy()
         {
+            StopAllCoroutines();
+            if (shipHull != null)
+            {
+                shipHull.enabled = true;
+            }
+            if (keelObject != null)
+            {
+                Destroy(keelObject);
+                keelObject = null;
+            }
             if (root != null)
             {
                 Destroy(root.gameObject);
@@ -154,7 +165,7 @@ namespace NightVoyage
             stamp.gameObject.SetActive(false);
 
             string exhibitId = id;
-            ExpansionFactory.CreateWorldButton(
+            WorldButton exhibitButton = ExpansionFactory.CreateWorldButton(
                 panel.transform,
                 font,
                 "Open " + id,
@@ -164,6 +175,7 @@ namespace NightVoyage
                 new Color(0.09f, 0.31f, 0.34f, 0.98f),
                 new Color(0.13f, 0.55f, 0.58f, 1f),
                 delegate { OpenExhibit(exhibitId, content, typewriter, stamp); });
+            exhibitButton.repeatable = true;
 
             exhibitPanels.Add(panel);
         }
@@ -215,16 +227,22 @@ namespace NightVoyage
             {
                 hud.ShowToast(visible ? "船身暂时隐藏，露出贯通首尾的龙骨。" : "船身已复原。", 2.6f);
             }
+            if (restoreHullCoroutine != null)
+            {
+                StopCoroutine(restoreHullCoroutine);
+                restoreHullCoroutine = null;
+            }
             if (!visible)
             {
                 return;
             }
-            StartCoroutine(RestoreHullRoutine());
+            restoreHullCoroutine = StartCoroutine(RestoreHullRoutine());
         }
 
         private IEnumerator RestoreHullRoutine()
         {
             yield return new WaitForSeconds(9f);
+            restoreHullCoroutine = null;
             ShowKeel(false);
         }
 
@@ -243,8 +261,18 @@ namespace NightVoyage
             if (hud != null)
             {
                 yield return StartCoroutine(hud.FadeTo(0f, 0.6f));
+                hud.ShowToast("瞻仰航海家郑和像 · 点击或扳机可提前返回", 3.5f);
             }
-            yield return new WaitForSeconds(6.5f);
+            float waitElapsed = 0f;
+            while (waitElapsed < 6.5f)
+            {
+                waitElapsed += Time.deltaTime;
+                if (waitElapsed > 0.6f && (Input.GetMouseButtonDown(0) || PicoInputBridge.ConfirmDown || Input.GetKeyDown(KeyCode.F3)))
+                {
+                    break;
+                }
+                yield return null;
+            }
             if (hud != null)
             {
                 yield return StartCoroutine(hud.FadeTo(1f, 0.4f));

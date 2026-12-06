@@ -18,6 +18,7 @@ namespace NightVoyage
         public void Initialize(Camera cameraForPlayer)
         {
             viewCamera = cameraForPlayer;
+            SyncAnglesFromTransform();
         }
 
         public void EnablePicoMode(Transform sessionRoot)
@@ -82,9 +83,25 @@ namespace NightVoyage
             }
             transform.localPosition = localPosition;
             transform.localRotation = localRotation;
-            yaw = 0f;
-            pitch = 0f;
+            SyncAnglesFromTransform();
             transitionLocked = false;
+        }
+
+        private void SyncAnglesFromTransform()
+        {
+            Vector3 euler = transform.localEulerAngles;
+            pitch = NormalizeAngle(euler.x);
+            yaw = NormalizeAngle(euler.y);
+        }
+
+        private static float NormalizeAngle(float angle)
+        {
+            angle %= 360f;
+            if (angle > 180f)
+            {
+                angle -= 360f;
+            }
+            return angle;
         }
     }
 }

@@ -18,6 +18,7 @@ namespace NightVoyage
             public ExplodedPart Behaviour;
             public Renderer BodyRenderer;
             public GameObject Plaque;
+            public Coroutine MoveCoroutine;
             public bool Snapped;
         }
 
@@ -34,8 +35,11 @@ namespace NightVoyage
         private Material hoverMaterial;
         private readonly List<Part> parts = new List<Part>();
         private GameObject controlPanel;
+        private WorldButton explodeButton;
+        private WorldButton assembleButton;
         private Text progressText;
         private bool exploded;
+        private bool completing;
         private bool completed;
 
         public bool Completed { get { return completed; } }
@@ -184,7 +188,7 @@ namespace NightVoyage
             progressText = ExpansionFactory.CreateUiText(controlPanel.transform, "Progress", "等待拆解 · 0 / 6", font, 24, TextAnchor.MiddleCenter, new Color(0.93f, 0.9f, 0.78f));
             ExpansionFactory.SetUiRect(progressText.rectTransform, new Vector2(0.05f, 0.58f), new Vector2(0.95f, 0.95f));
 
-            ExpansionFactory.CreateWorldButton(
+            explodeButton = ExpansionFactory.CreateWorldButton(
                 controlPanel.transform,
                 font,
                 "Explode",
@@ -195,7 +199,7 @@ namespace NightVoyage
                 new Color(0.4f, 0.28f, 0.14f, 1f),
                 delegate { Explode(); });
 
-            ExpansionFactory.CreateWorldButton(
+            assembleButton = ExpansionFactory.CreateWorldButton(
                 controlPanel.transform,
                 font,
                 "Assemble All",
@@ -205,15 +209,25 @@ namespace NightVoyage
                 new Color(0.12f, 0.3f, 0.3f, 0.98f),
                 new Color(0.22f, 0.56f, 0.49f, 1f),
                 delegate { StartCoroutine(AssembleAllRoutine()); });
+            assembleButton.SetInteractable(false);
         }
 
         private void Explode()
         {
-            if (exploded || completed)
+            if (exploded || completing || completed)
             {
                 return;
             }
             exploded = true;
+            if (explodeButton != null)
+            {
+                explodeButton.SetInteractable(false);
+            }
+            if (assembleButton != null)
+            {
+                assembleButton.ResetTrigger();
+                assembleButton.SetInteractable(true);
+            }
             if (audioDirector != null)
             {
                 audioDirector.PlayBell();
@@ -231,11 +245,15 @@ namespace NightVoyage
             {
                 Part part = parts[i];
                 part.Snapped = false;
+                if (part.Behaviour != null)
+                {
+                    part.Behaviour.SetInteractive(true);
+                }
                 if (part.Plaque != null)
                 {
                     part.Plaque.SetActive(true);
                 }
-                StartCoroutine(MovePart(part, part.Exploded, 0.7f));
+                StartMovePart(part, part.Exploded, 0.7f);
                 yield return new WaitForSeconds(0.12f);
             }
             UpdateProgress();
@@ -243,15 +261,23 @@ namespace NightVoyage
 
         private IEnumerator AssembleAllRoutine()
         {
-            if (!exploded || completed)
+            if (!exploded || completing || completed)
             {
                 yield break;
+            }
+            if (assembleButton != null)
+            {
+                assembleButton.SetInteractable(false);
             }
             for (int i = 0; i < parts.Count; i++)
             {
                 Part part = parts[i];
                 if (!part.Snapped)
                 {
+                    if (part.Behaviour != null)
+                    {
+                        part.Behaviour.SetInteractive(false);
+                    }
                     StartCoroutine(SnapRoutine(part));
                     yield return new WaitForSeconds(0.09f);
                 }
@@ -260,7 +286,7 @@ namespace NightVoyage
 
         private void SnapBack(Part part)
         {
-            if (part.Snapped || completed)
+            if (!exploded || part.Snapped || completing || completed)
             {
                 return;
             }
@@ -270,11 +296,15 @@ namespace NightVoyage
         private IEnumerator SnapRoutine(Part part)
         {
             part.Snapped = true;
+            if (part.Behaviour != null)
+            {
+                part.Behaviour.SetInteractive(false);
+            }
             if (part.Plaque != null)
             {
                 part.Plaque.SetActive(false);
             }
-            yield return StartCoroutine(MovePart(part, part.Home, 0.45f));
+            yield return StartMovePart(part, part.Home, 0.45f);
             if (audioDirector != null)
             {
                 audioDirector.PlayCustom(ExpansionAudio.Stamp, 0.5f);
@@ -285,6 +315,16 @@ namespace NightVoyage
             {
                 StartCoroutine(CompleteRoutine());
             }
+        }
+
+        private Coroutine StartMovePart(Part part, Vector3 target, float duration)
+        {
+            if (part.MoveCoroutine != null)
+            {
+                StopCoroutine(part.MoveCoroutine);
+            }
+            part.MoveCoroutine = StartCoroutine(MovePart(part, target, duration));
+            return part.MoveCoroutine;
         }
 
         private IEnumerator MovePart(Part part, Vector3 target, float duration)
@@ -302,6 +342,7 @@ namespace NightVoyage
                 yield return null;
             }
             part.Body.localPosition = target;
+            part.MoveCoroutine = null;
         }
 
         private bool AllSnapped()
@@ -334,11 +375,15 @@ namespace NightVoyage
 
         private IEnumerator CompleteRoutine()
         {
-            if (completed)
+            if (completing || completed)
             {
                 yield break;
             }
-            completed = true;
+            completing = true;
+            if (assembleButton != null)
+            {
+                assembleButton.SetInteractable(false);
+            }
             if (audioDirector != null)
             {
                 audioDirector.PlaySuccess();
@@ -357,6 +402,7 @@ namespace NightVoyage
             }
             Destroy(flash.gameObject);
             yield return new WaitForSeconds(0.6f);
+            completed = true;
             if (OnCompleted != null)
             {
                 OnCompleted();
@@ -370,6 +416,7 @@ namespace NightVoyage
             private Renderer targetRenderer;
             private Action snapCallback;
             private float dwell;
+            private bool interactive;
             private bool busy;
 
             public void Configure(string name, Material idleMaterial, Material hoverMaterial, Renderer renderer, Action onSnap)
@@ -378,11 +425,24 @@ namespace NightVoyage
                 hover = hoverMaterial;
                 targetRenderer = renderer;
                 snapCallback = onSnap;
+                interactive = false;
+                busy = false;
+            }
+
+            public void SetInteractive(bool value)
+            {
+                interactive = value;
+                busy = false;
+                dwell = 0f;
+                if (!value && targetRenderer != null && idle != null)
+                {
+                    targetRenderer.sharedMaterial = idle;
+                }
             }
 
             public void OnPointerEnter()
             {
-                if (!busy && targetRenderer != null)
+                if (interactive && !busy && targetRenderer != null)
                 {
                     targetRenderer.sharedMaterial = hover;
                 }
@@ -390,7 +450,7 @@ namespace NightVoyage
 
             public void OnPointerStay(float deltaTime, bool pressed)
             {
-                if (busy)
+                if (!interactive || busy)
                 {
                     return;
                 }
@@ -412,7 +472,7 @@ namespace NightVoyage
             public void OnPointerExit()
             {
                 dwell = 0f;
-                if (!busy && targetRenderer != null)
+                if (targetRenderer != null && idle != null)
                 {
                     targetRenderer.sharedMaterial = idle;
                 }
@@ -420,11 +480,15 @@ namespace NightVoyage
 
             public void OnPointerClick()
             {
-                if (busy)
+                if (!interactive || busy)
                 {
                     return;
                 }
                 busy = true;
+                if (targetRenderer != null && idle != null)
+                {
+                    targetRenderer.sharedMaterial = idle;
+                }
                 if (snapCallback != null)
                 {
                     snapCallback();

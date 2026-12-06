@@ -766,7 +766,7 @@ namespace NightVoyage
             Text subtitle = CreateUiText(root.transform, "Subtitle", "海上丝路 · 夜航古里", chineseFont, 28, TextAnchor.MiddleCenter, new Color(0.72f, 0.85f, 0.88f));
             SetUiRect(subtitle.rectTransform, new Vector2(0.08f, 0.62f), new Vector2(0.92f, 0.76f), Vector2.zero, Vector2.zero);
 
-            Text copy = CreateUiText(root.transform, "Copy", "起舵离港，借助星位与灯塔穿过风暴。\\n射线停留或点击即可选择。", chineseFont, 22, TextAnchor.MiddleCenter, new Color(0.74f, 0.83f, 0.84f, 0.92f));
+            Text copy = CreateUiText(root.transform, "Copy", "起舵离港，借助星位与灯塔穿过风暴。\n射线停留或点击即可选择。", chineseFont, 22, TextAnchor.MiddleCenter, new Color(0.74f, 0.83f, 0.84f, 0.92f));
             SetUiRect(copy.rectTransform, new Vector2(0.09f, 0.43f), new Vector2(0.91f, 0.62f), Vector2.zero, Vector2.zero);
 
             WorldButton start = CreateWorldButton(

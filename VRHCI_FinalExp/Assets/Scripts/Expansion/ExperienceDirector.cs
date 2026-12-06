@@ -74,6 +74,10 @@ namespace NightVoyage
 
         private IEnumerator Run()
         {
+            if (manager != null)
+            {
+                manager.TitleShortcutEnabled = false;
+            }
             if (titleRoot != null)
             {
                 titleRoot.SetActive(false);
@@ -87,8 +91,8 @@ namespace NightVoyage
 
             ExhibitionHall exhibition = gameObject.AddComponent<ExhibitionHall>();
             exhibition.Configure(transform, viewCamera, font, hud, audioDirector, playerView, shipRoot);
-            yield return new WaitUntil(delegate { return exhibition.Completed; });
-            yield return FadeThroughBlack();
+            yield return new WaitUntil(delegate { return exhibition.Completed || Input.GetKeyDown(KeyCode.F4); });
+            yield return FadeOutToBlack();
             exhibition.Destroy();
             Object.Destroy(exhibition);
 
@@ -98,8 +102,9 @@ namespace NightVoyage
             }
             WorkshopExplodedView workshop = gameObject.AddComponent<WorkshopExplodedView>();
             workshop.Configure(transform, viewCamera, font, hud, audioDirector);
-            yield return new WaitUntil(delegate { return workshop.Completed; });
-            yield return FadeThroughBlack();
+            yield return FadeInFromBlack();
+            yield return new WaitUntil(delegate { return workshop.Completed || Input.GetKeyDown(KeyCode.F4); });
+            yield return FadeOutToBlack();
             workshop.Destroy();
             Object.Destroy(workshop);
             if (shipRoot != null)
@@ -117,8 +122,9 @@ namespace NightVoyage
                     seaLane.SetRouteProfile(profile);
                 }
             };
-            yield return new WaitUntil(delegate { return routeProfile != null; });
-            yield return FadeThroughBlack();
+            yield return FadeInFromBlack();
+            yield return new WaitUntil(delegate { return routeProfile != null || Input.GetKeyDown(KeyCode.F4); });
+            yield return FadeOutToBlack();
             chart.Destroy();
             Object.Destroy(chart);
 
@@ -126,7 +132,8 @@ namespace NightVoyage
             bool hoistDone = false;
             hoist.Configure(transform, viewCamera, font, hud, audioDirector, shipRoot);
             hoist.OnCompleted += delegate { hoistDone = true; };
-            yield return new WaitUntil(delegate { return hoistDone; });
+            yield return FadeInFromBlack();
+            yield return new WaitUntil(delegate { return hoistDone || Input.GetKeyDown(KeyCode.F4); });
             hoist.Destroy();
             Object.Destroy(hoist);
 
@@ -134,16 +141,27 @@ namespace NightVoyage
             {
                 hud.SetStatus("夜航古里 · 按你画的航线出发");
             }
+            if (manager != null)
+            {
+                manager.TitleShortcutEnabled = true;
+            }
             manager.StartVoyage(false);
         }
 
-        private IEnumerator FadeThroughBlack()
+        private IEnumerator FadeOutToBlack()
         {
             if (hud != null)
             {
                 yield return StartCoroutine(hud.FadeTo(1f, 0.35f));
-                yield return new WaitForSeconds(0.15f);
-                yield return StartCoroutine(hud.FadeTo(0f, 0.55f));
+                yield return new WaitForSeconds(0.12f);
+            }
+        }
+
+        private IEnumerator FadeInFromBlack()
+        {
+            if (hud != null)
+            {
+                yield return StartCoroutine(hud.FadeTo(0f, 0.5f));
             }
         }
 

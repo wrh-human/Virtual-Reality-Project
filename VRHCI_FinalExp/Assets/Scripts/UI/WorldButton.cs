@@ -14,8 +14,10 @@ namespace NightVoyage
         private Action onClick;
         private float dwellTime;
         private bool triggered;
+        private bool interactable = true;
 
         public float dwellDuration = 1.05f;
+        public bool repeatable;
 
         public void Initialize(Image buttonBackground, Image progress, Text buttonLabel, Color normal, Color hover, Action callback)
         {
@@ -25,11 +27,24 @@ namespace NightVoyage
             normalColor = normal;
             hoverColor = hover;
             onClick = callback;
+            interactable = true;
             SetDwell(0f);
+        }
+
+        public void ResetTrigger()
+        {
+            triggered = false;
+            dwellTime = 0f;
+            SetDwell(0f);
+            if (background != null && interactable)
+            {
+                background.color = normalColor;
+            }
         }
 
         public void SetInteractable(bool value)
         {
+            interactable = value;
             Collider collider = GetComponent<Collider>();
             if (collider != null)
             {
@@ -45,13 +60,14 @@ namespace NightVoyage
             }
             if (!value)
             {
+                dwellTime = 0f;
                 SetDwell(0f);
             }
         }
 
         public void OnPointerEnter()
         {
-            if (triggered)
+            if (!interactable || triggered)
             {
                 return;
             }
@@ -60,7 +76,7 @@ namespace NightVoyage
 
         public void OnPointerStay(float deltaTime, bool pressed)
         {
-            if (triggered)
+            if (!interactable || triggered)
             {
                 return;
             }
@@ -75,7 +91,11 @@ namespace NightVoyage
 
         public void OnPointerExit()
         {
-            if (triggered)
+            if (!interactable)
+            {
+                return;
+            }
+            if (triggered && !repeatable)
             {
                 return;
             }
@@ -86,18 +106,31 @@ namespace NightVoyage
 
         public void OnPointerClick()
         {
+            if (!interactable)
+            {
+                return;
+            }
             Activate();
         }
 
         private void Activate()
         {
-            if (triggered)
+            if (!interactable || (triggered && !repeatable))
             {
                 return;
             }
 
-            triggered = true;
-            SetDwell(1f);
+            if (repeatable)
+            {
+                dwellTime = 0f;
+                SetDwell(0f);
+            }
+            else
+            {
+                triggered = true;
+                SetDwell(1f);
+            }
+
             if (onClick != null)
             {
                 onClick();

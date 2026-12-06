@@ -30,6 +30,10 @@ namespace NightVoyage
             {
                 particleMaterial = new Material(shader);
                 particleMaterial.name = "Firework Particle";
+                if (particleMaterial.HasProperty("_Color"))
+                {
+                    particleMaterial.SetColor("_Color", Color.white);
+                }
             }
         }
 
@@ -76,6 +80,7 @@ namespace NightVoyage
 
             yield return new WaitForSeconds(5f);
             Destroy();
+            Object.Destroy(this);
         }
 
         private void SpawnBurst(Vector3 position, Color color)

@@ -73,6 +73,11 @@ namespace NightVoyage
         {
             starMaterial = ExpansionFactory.MakeStandard("North Star", new Color(0.9f, 0.95f, 1f), 0f, 0.7f, new Color(0.8f, 0.9f, 1f), 4.5f);
             star = ExpansionFactory.CreatePrimitive(PrimitiveType.Sphere, "North Star Beacon", new Vector3(0f, 5.6f, 4.6f), Vector3.one * 0.42f, starMaterial, root, true).transform;
+            SphereCollider starCollider = star.GetComponent<SphereCollider>();
+            if (starCollider != null)
+            {
+                starCollider.radius = 1.45f;
+            }
             star.gameObject.AddComponent<NorthStarTarget>().Configure(this);
             ExpansionFactory.AddPointLight("North Star Glow", new Vector3(0f, 5.6f, 4.6f), new Color(0.7f, 0.85f, 1f), 2.2f, 10f, root);
             ExpansionFactory.AddSign(root, new Vector3(0f, 4.85f, 4.6f), "北 辰 星", 0.28f, new Color(0.85f, 0.92f, 1f), font);

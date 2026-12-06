@@ -14,6 +14,8 @@ namespace NightVoyage
         private Action onPulled;
         private bool available;
         private bool pulled;
+        private float dwellTime;
+        private const float DwellDuration = 0.95f;
 
         public bool IsPulled { get { return pulled; } }
 
@@ -31,6 +33,7 @@ namespace NightVoyage
         public void SetAvailable(bool value)
         {
             available = value;
+            dwellTime = 0f;
             if (!value)
             {
                 pulled = false;
@@ -48,6 +51,7 @@ namespace NightVoyage
 
         public void OnPointerEnter()
         {
+            dwellTime = 0f;
             if (available && handleRenderer != null)
             {
                 handleRenderer.sharedMaterial = activeMaterial;
@@ -56,10 +60,21 @@ namespace NightVoyage
 
         public void OnPointerStay(float deltaTime, bool pressed)
         {
+            if (!available || pulled)
+            {
+                return;
+            }
+            dwellTime += deltaTime;
+            if (pressed || dwellTime >= DwellDuration)
+            {
+                dwellTime = 0f;
+                StartCoroutine(PullRoutine());
+            }
         }
 
         public void OnPointerExit()
         {
+            dwellTime = 0f;
             if (handleRenderer != null)
             {
                 handleRenderer.sharedMaterial = available ? readyMaterial : idleMaterial;
@@ -72,12 +87,14 @@ namespace NightVoyage
             {
                 return;
             }
+            dwellTime = 0f;
             StartCoroutine(PullRoutine());
         }
 
         private IEnumerator PullRoutine()
         {
             pulled = true;
+            PicoInputBridge.HapticPulse(0.55f, 120);
             Vector3 start = handle.localEulerAngles;
             Vector3 target = new Vector3(48f, start.y, start.z);
             float elapsed = 0f;

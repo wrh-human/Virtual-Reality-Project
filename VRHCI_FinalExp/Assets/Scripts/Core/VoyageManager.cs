@@ -20,6 +20,7 @@ namespace NightVoyage
         public VoyageState State { get; private set; }
         public float Progress { get; private set; }
         public WorldButton RestartButton { get { return restartButton; } }
+        public bool TitleShortcutEnabled { get; set; }
         public System.Action OnStormBegin;
         public System.Action OnArrival;
         public System.Action OnComplete;
@@ -74,6 +75,7 @@ namespace NightVoyage
 
             State = VoyageState.Title;
             Progress = 0f;
+            TitleShortcutEnabled = true;
             resultPanel.SetActive(false);
             titlePanel.SetActive(true);
             hud.SetWorldHudVisible(false);
@@ -88,18 +90,18 @@ namespace NightVoyage
 
         private void Update()
         {
-            if (State == VoyageState.Title)
-            {
-                if (Input.GetKeyDown(KeyCode.Return))
-                {
-                    StartVoyage(false);
-                }
-                return;
-            }
-
             if (Input.GetKeyDown(KeyCode.R))
             {
                 Restart();
+                return;
+            }
+
+            if (State == VoyageState.Title)
+            {
+                if (TitleShortcutEnabled && Input.GetKeyDown(KeyCode.Return))
+                {
+                    StartVoyage(false);
+                }
                 return;
             }
 
@@ -293,10 +295,6 @@ namespace NightVoyage
         private void ShowCompletion()
         {
             State = VoyageState.Complete;
-            if (OnComplete != null)
-            {
-                OnComplete();
-            }
             titlePanel.SetActive(false);
             resultPanel.SetActive(true);
             resultText.Play(
@@ -308,6 +306,10 @@ namespace NightVoyage
             voyageAudio.PlaySuccess();
             hud.SetStatus("航程完成 · 古里港");
             hud.ShowToast("万里风涛，平安入港。", 4f);
+            if (OnComplete != null)
+            {
+                OnComplete();
+            }
         }
 
         private IEnumerator RestartRoutine()

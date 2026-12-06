@@ -164,7 +164,7 @@ namespace NightVoyage
             yield return new WaitForSeconds(0.6f);
             float interval = 0.55f;
             float elapsed = 0f;
-            while (!finished && elapsed < 11f)
+            while (!finished && !skipRequested && elapsed < 11f)
             {
                 if (audioDirector != null)
                 {

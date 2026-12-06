@@ -64,7 +64,7 @@ Android 头显模式下的输入映射：
 辅助代码：`ExpansionFactory.cs`（UI / 材质 / 按钮工厂）、`ExpansionAudio.cs`（程序化鼓点、盖印、人群、烟花、升帆音效）。
 对原有代码仅有 4 处小补丁：`VoyageManager`（新增 OnStormBegin / OnArrival / OnComplete 事件与 RestartButton 属性）、`SeaLane`（新增 SetRouteProfile 航线剖面）、`VoyageAudio`（新增 PlayCustom）、`NightVoyageBootstrap`（启动末尾创建 ExperienceDirector）。
 
-桌面调试快捷键补充：F3 跳过序章；其余沿用下表。
+桌面调试快捷键补充：F3 跳过序章或郑和像巡览，F4 跳过当前前置幕（展览馆 / 结构工坊 / 海图台 / 升帆仪式）；其余沿用下表。
 - 程序化海浪、风声、雷声、钟声、UI 音效和教程背景音乐。
 - Windows 一键构建菜单：`VRHCI > Build Windows Demo`。
 
