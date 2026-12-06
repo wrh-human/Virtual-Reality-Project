@@ -72,6 +72,10 @@ namespace NightVoyage
                 worldHud.Compass,
                 worldHud.WarningRoot,
                 worldHud.WarningText);
+            if (cameraResult.VrOverlay != null)
+            {
+                hud.AttachVrOverlay(cameraResult.VrOverlay);
+            }
 
             VoyageManager manager = gameObject.AddComponent<VoyageManager>();
             MenuBuildResult menu = BuildMainMenu(manager);
@@ -650,6 +654,7 @@ namespace NightVoyage
 
             Transform pointerOrigin = null;
             Camera activeCamera = viewCamera;
+            VrOverlayHud vrOverlay = null;
             PicoRuntimeSession picoSession = new PicoRuntimeSession();
             if (picoSession.TryCreate(new Vector3(0f, 0f, -8.5f)))
             {
@@ -665,6 +670,7 @@ namespace NightVoyage
                 pointerOrigin = picoSession.Head;
                 activeCamera = picoSession.EyeCamera;
                 viewCamera = activeCamera;
+                vrOverlay = VrOverlayHud.Create(picoSession.EyeCamera.transform, activeCamera, chineseFont);
                 Debug.Log("NIGHT_VOYAGE_PICO_MODE_ACTIVE");
             }
 
@@ -685,7 +691,8 @@ namespace NightVoyage
             {
                 PlayerView = playerView,
                 Camera = activeCamera,
-                MoonLight = moonLight
+                MoonLight = moonLight,
+                VrOverlay = vrOverlay
             };
         }
 
@@ -1265,6 +1272,7 @@ namespace NightVoyage
             public PlayerView PlayerView;
             public Camera Camera;
             public Light MoonLight;
+            public VrOverlayHud VrOverlay;
         }
 
         private struct ShipBuildResult

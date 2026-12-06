@@ -46,6 +46,12 @@ The calls are isolated in `PicoInputBridge`, so desktop behavior is unchanged.
 4. Confirm head tracking, trigger selection, APP-button grabbing, touchpad steering and the final reset flow.
 5. Measure frame rate during the storm and reduce rain particles if needed.
 
+## VR overlay HUD
+
+`VrOverlayHud`（`Assets/Scripts/UI/VrOverlayHud.cs`）在 PICO 模式下挂到 EyeCamera 前方 0.55m，镜像屏幕 HUD 的黑场转场、Toast 提示与状态栏——Screen Space Overlay 画布在头显内不可见，转场与提示必须依赖该世界空间覆盖层。`HudController.AttachVrOverlay` 在启动时自动接入。
+
+详细的头显验收步骤与排障表见工程根目录 `HEADSET_ACCEPTANCE.md`。
+
 ## Comfort settings
 
 - Do not apply the ship's full roll and pitch to the head camera.

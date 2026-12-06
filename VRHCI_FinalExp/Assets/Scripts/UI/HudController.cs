@@ -21,6 +21,12 @@ namespace NightVoyage
         private Text worldWarningText;
         private Coroutine toastRoutine;
         private Coroutine warningRoutine;
+        private VrOverlayHud vrOverlay;
+
+        public void AttachVrOverlay(VrOverlayHud overlay)
+        {
+            vrOverlay = overlay;
+        }
 
         public void Initialize(Font font)
         {
@@ -102,6 +108,10 @@ namespace NightVoyage
             {
                 worldStatusText.text = value;
             }
+            if (vrOverlay != null)
+            {
+                vrOverlay.SetStatus(value);
+            }
         }
 
         public void SetCompass(float heading)
@@ -129,6 +139,10 @@ namespace NightVoyage
                 StopCoroutine(toastRoutine);
             }
             toastRoutine = StartCoroutine(ToastRoutine(message, seconds));
+            if (vrOverlay != null)
+            {
+                vrOverlay.ShowToast(message, seconds);
+            }
         }
 
         public void ShowWarning(string message)
@@ -185,10 +199,18 @@ namespace NightVoyage
                 elapsed += Time.deltaTime;
                 color.a = Mathf.Lerp(start, alpha, elapsed / duration);
                 fadeImage.color = color;
+                if (vrOverlay != null)
+                {
+                    vrOverlay.SetFade(color.a);
+                }
                 yield return null;
             }
             color.a = alpha;
             fadeImage.color = color;
+            if (vrOverlay != null)
+            {
+                vrOverlay.SetFade(alpha);
+            }
         }
 
         private IEnumerator ToastRoutine(string message, float seconds)
